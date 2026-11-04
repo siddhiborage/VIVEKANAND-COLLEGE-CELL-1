@@ -758,183 +758,117 @@
 
         /* ================= ADMIN REGISTRATION ================= */
 
-        function registerAdmin(event) {
+        async function registerAdmin(event) {
 
             event.preventDefault();
 
+            const form = document.getElementById("adminRegistrationForm");
+            const submitButton = form.querySelector('button[type="submit"]');
 
-            const form =
-                document.getElementById(
-                    "adminRegistrationForm"
-                );
+            const fullName = document.getElementById("fullName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const mobile = document.getElementById("mobile").value.trim();
+            const role = document.getElementById("role").value;
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
 
-
-            const fullName =
-                document.getElementById(
-                    "fullName"
-                ).value.trim();
-
-
-            const email =
-                document.getElementById(
-                    "email"
-                ).value.trim();
-
-
-            const mobile =
-                document.getElementById(
-                    "mobile"
-                ).value.trim();
-
-
-            const role =
-                document.getElementById(
-                    "role"
-                ).value;
-
-
-            const username =
-                document.getElementById(
-                    "username"
-                ).value.trim();
-
-
-            const password =
-                document.getElementById(
-                    "password"
-                ).value;
-
-
-            const confirmPassword =
-                document.getElementById(
-                    "confirmPassword"
-                ).value;
-
-
-            const errorMessage =
-                document.getElementById(
-                    "errorMessage"
-                );
-
-
-            const successMessage =
-                document.getElementById(
-                    "successMessage"
-                );
-
-
-            /* Hide previous messages */
+            const errorMessage = document.getElementById("errorMessage");
+            const successMessage = document.getElementById("successMessage");
 
             errorMessage.style.display = "none";
-
             successMessage.style.display = "none";
 
-
-            /* ================= PASSWORD ================= */
-
             if (password.length < 6) {
-
                 errorMessage.innerText =
                     "Password must contain at least 6 characters.";
-
                 errorMessage.style.display = "block";
-
                 return;
-
             }
-
 
             if (password !== confirmPassword) {
-
                 errorMessage.innerText =
                     "Password and Confirm Password do not match.";
-
                 errorMessage.style.display = "block";
-
                 return;
-
             }
-
-
-            /* ================= MOBILE ================= */
 
             if (!/^[0-9]{10}$/.test(mobile)) {
-
                 errorMessage.innerText =
                     "Please enter a valid 10-digit mobile number.";
-
                 errorMessage.style.display = "block";
-
                 return;
-
             }
 
-
-            /* ================= USERNAME ================= */
+            if (!role) {
+                errorMessage.innerText = "Please select an admin role.";
+                errorMessage.style.display = "block";
+                return;
+            }
 
             if (username.length < 4) {
-
                 errorMessage.innerText =
                     "Username must contain at least 4 characters.";
-
                 errorMessage.style.display = "block";
-
                 return;
-
             }
 
-
-            /* ================= ADMIN DATA ================= */
-
             const adminData = {
-
                 fullName: fullName,
-
                 email: email,
-
                 mobile: mobile,
-
                 role: role,
-
                 username: username,
-
                 password: password
-
             };
 
-
-            console.log(
-                "Admin Registration Data:",
-                adminData
-            );
-
-
             try {
+                submitButton.disabled = true;
+                submitButton.innerText = "Creating Account...";
+
                 const response = await fetch(
                     "http://localhost:5000/api/auth/admin-register",
                     {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
                         body: JSON.stringify(adminData)
                     }
                 );
-                const data = await response.json();
-                if (!response.ok) {
-                    errorMessage.innerText = data.message || "Admin registration failed.";
-                    errorMessage.style.display = "block";
-                    return;
+
+                let data = {};
+                try {
+                    data = await response.json();
+                } catch (jsonError) {
+                    throw new Error(
+                        "The server returned an invalid response. Check the backend terminal."
+                    );
                 }
-                successMessage.innerText = data.message || "Admin registration successful!";
+
+                if (!response.ok || data.status === "error") {
+                    throw new Error(
+                        data.message || "Admin registration failed."
+                    );
+                }
+
+                successMessage.innerText =
+                    data.message || "Admin registered successfully!";
                 successMessage.style.display = "block";
+
+                form.reset();
+
             } catch (error) {
-                errorMessage.innerText = "Backend is not reachable. Please start the Java server.";
+                console.error("Admin registration error:", error);
+                errorMessage.innerText =
+                    error.message ||
+                    "Admin registration failed. Make sure the Java backend is running.";
                 errorMessage.style.display = "block";
-                return;
+
+            } finally {
+                submitButton.disabled = false;
+                submitButton.innerText = "Create Admin Account";
             }
-
-
-            form.reset();
-
         }
 
     </script>

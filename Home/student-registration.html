@@ -533,35 +533,7 @@
                             required>
 
                             <option value="">
-                                Select Department
-                            </option>
-
-                            <option value="Computer Science & Engineering">
-                                Computer Science & Engineering
-                            </option>
-
-                            <option value="Information Technology">
-                                Information Technology
-                            </option>
-
-                            <option value="Mechanical Engineering">
-                                Mechanical Engineering
-                            </option>
-
-                            <option value="Civil Engineering">
-                                Civil Engineering
-                            </option>
-
-                            <option value="Electronics & Telecommunication">
-                                Electronics & Telecommunication
-                            </option>
-
-                            <option value="Electrical Engineering">
-                                Electrical Engineering
-                            </option>
-
-                            <option value="Other">
-                                Other
+                                Loading departments...
                             </option>
 
                         </select>
@@ -583,39 +555,7 @@
                             required>
 
                             <option value="">
-                                Select Course
-                            </option>
-
-                            <option value="B.Tech">
-                                B.Tech
-                            </option>
-
-                            <option value="B.E.">
-                                B.E.
-                            </option>
-
-                            <option value="B.Sc">
-                                B.Sc
-                            </option>
-
-                            <option value="BCA">
-                                BCA
-                            </option>
-
-                            <option value="MCA">
-                                MCA
-                            </option>
-
-                            <option value="M.Tech">
-                                M.Tech
-                            </option>
-
-                            <option value="MBA">
-                                MBA
-                            </option>
-
-                            <option value="Other">
-                                Other
+                                Loading courses...
                             </option>
 
                         </select>
@@ -751,6 +691,138 @@
     <!-- ================= JAVASCRIPT ================= -->
 
     <script>
+
+        const API_URL = "http://localhost:5000/api";
+
+        function getListFromResponse(data, possibleKeys) {
+            if (Array.isArray(data)) return data;
+
+            if (data && typeof data === "object") {
+                for (const key of possibleKeys) {
+                    if (Array.isArray(data[key])) return data[key];
+                }
+                if (data.data && Array.isArray(data.data)) return data.data;
+            }
+
+            return [];
+        }
+
+        function getOptionLabel(item, possibleKeys) {
+            if (typeof item === "string" || typeof item === "number") {
+                return String(item).trim();
+            }
+
+            if (item && typeof item === "object") {
+                for (const key of possibleKeys) {
+                    if (item[key] !== undefined && item[key] !== null) {
+                        const value = String(item[key]).trim();
+                        if (value) return value;
+                    }
+                }
+            }
+
+            return "";
+        }
+
+        function populateSelect(selectId, items, placeholder, labelKeys) {
+            const select = document.getElementById(selectId);
+            select.replaceChildren();
+
+            const firstOption = document.createElement("option");
+            firstOption.value = "";
+            firstOption.textContent = placeholder;
+            select.appendChild(firstOption);
+
+            const seen = new Set();
+
+            items.forEach(item => {
+                const label = getOptionLabel(item, labelKeys);
+                if (!label || seen.has(label.toLowerCase())) return;
+
+                seen.add(label.toLowerCase());
+
+                const option = document.createElement("option");
+                option.value = label;
+                option.textContent = label;
+                select.appendChild(option);
+            });
+
+            if (select.options.length === 1) {
+                firstOption.textContent = "No options available - contact admin";
+                select.disabled = true;
+            } else {
+                select.disabled = false;
+            }
+        }
+
+        async function loadDepartments() {
+            const select = document.getElementById("department");
+
+            try {
+                const response = await fetch(`${API_URL}/departments`);
+                if (!response.ok) {
+                    throw new Error(`Departments API returned ${response.status}`);
+                }
+
+                const data = await response.json();
+                const departments = getListFromResponse(
+                    data,
+                    ["departments", "content", "items", "results"]
+                );
+
+                populateSelect(
+                    "department",
+                    departments,
+                    "Select Department",
+                    ["departmentName", "department_name", "name", "title", "department"]
+                );
+            } catch (error) {
+                console.error("Unable to load departments:", error);
+                select.replaceChildren();
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = "Could not load departments - check backend";
+                select.appendChild(option);
+                select.disabled = true;
+            }
+        }
+
+        async function loadCourses() {
+            const select = document.getElementById("course");
+
+            try {
+                const response = await fetch(`${API_URL}/courses`);
+                if (!response.ok) {
+                    throw new Error(`Courses API returned ${response.status}`);
+                }
+
+                const data = await response.json();
+                const courses = getListFromResponse(
+                    data,
+                    ["courses", "content", "items", "results"]
+                );
+
+                populateSelect(
+                    "course",
+                    courses,
+                    "Select Course",
+                    ["courseName", "course_name", "name", "title", "course"]
+                );
+            } catch (error) {
+                console.error("Unable to load courses:", error);
+                select.replaceChildren();
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = "Could not load courses - check backend";
+                select.appendChild(option);
+                select.disabled = true;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadDepartments();
+            loadCourses();
+        });
 
         /* ================= SHOW / HIDE PASSWORD ================= */
 
@@ -932,7 +1004,7 @@
             try {
 
                 const response = await fetch(
-                    "http://localhost:5000/api/auth/student-register",
+                    `${API_URL}/auth/student-register`,
                     {
                         method: "POST",
 

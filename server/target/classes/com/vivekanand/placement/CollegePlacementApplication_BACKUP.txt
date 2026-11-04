@@ -4,6 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -73,14 +74,20 @@ class PlacementController {
         Map<String, Object> response = new HashMap<>();
 
         try {
+
             Integer result =
-                    db.queryForObject("SELECT 1", Integer.class);
+                    db.queryForObject(
+                            "SELECT 1",
+                            Integer.class
+                    );
 
             response.put("status", "ok");
+
             response.put(
                     "message",
                     "VIVEKANAND COLLEGE PLACEMENT CELL backend is running"
             );
+
             response.put(
                     "database",
                     result != null ? "connected" : "error"
@@ -114,6 +121,7 @@ class PlacementController {
                     new StringBuilder();
 
             for (byte b : hash) {
+
                 hex.append(
                         String.format("%02x", b)
                 );
@@ -254,7 +262,6 @@ class PlacementController {
             String passwordHash =
                     hashPassword(password);
 
-            // Save generated student_id into database.
             db.update(
                     """
                     INSERT INTO students
@@ -304,10 +311,12 @@ class PlacementController {
                     new HashMap<>();
 
             response.put("status", "success");
+
             response.put(
                     "message",
                     "Student registered successfully"
             );
+
             response.put("student", student);
 
             return response;
@@ -389,7 +398,6 @@ class PlacementController {
 
         } else {
 
-            // Fix old records which do not have student_id.
             studentId =
                     String.format(
                             "STU%03d",
@@ -411,10 +419,12 @@ class PlacementController {
                 new HashMap<>();
 
         response.put("status", "success");
+
         response.put(
                 "message",
                 "Student login successful"
         );
+
         response.put("role", "student");
         response.put("user", student);
 
@@ -566,6 +576,12 @@ class PlacementController {
         student.put("student_id", studentId);
         student.put("studentId", studentId);
 
+        // placementStatus is not stored in the current students table.
+        // Keep a safe default for the student dashboard.
+        if (!student.containsKey("placementStatus") || student.get("placementStatus") == null) {
+            student.put("placementStatus", "Not Placed");
+        }
+
         return student;
     }
 
@@ -617,6 +633,21 @@ class PlacementController {
         String course = value(body, "course");
         String department = value(body, "department");
 
+        String gender = value(body, "gender");
+        String dob = value(body, "dob");
+        String address = value(body, "address");
+        String city = value(body, "city");
+        String state = value(body, "state");
+        String academicYear = value(body, "academicYear");
+        String admissionYear = value(body, "admissionYear");
+        String graduationYear = value(body, "graduationYear");
+        String tenthPercentage = value(body, "tenthPercentage");
+        String twelfthPercentage = value(body, "twelfthPercentage");
+        String cgpa = value(body, "cgpa");
+        String skills = value(body, "skills");
+        String placedCompany = value(body, "placedCompany");
+        String packageOffered = value(body, "packageOffered");
+
         if (fullName.isBlank()
                 || email.isBlank()
                 || mobile.isBlank()
@@ -630,6 +661,31 @@ class PlacementController {
 
         try {
 
+            Date dobValue =
+                    (dob.isBlank())
+                            ? null
+                            : Date.valueOf(dob);
+
+            Double tenthValue =
+                    (tenthPercentage.isBlank())
+                            ? null
+                            : Double.parseDouble(tenthPercentage);
+
+            Double twelfthValue =
+                    (twelfthPercentage.isBlank())
+                            ? null
+                            : Double.parseDouble(twelfthPercentage);
+
+            Double cgpaValue =
+                    (cgpa.isBlank())
+                            ? null
+                            : Double.parseDouble(cgpa);
+
+            Double packageValue =
+                    (packageOffered.isBlank())
+                            ? null
+                            : Double.parseDouble(packageOffered);
+
             int affected =
                     db.update(
                             """
@@ -638,7 +694,21 @@ class PlacementController {
                                 email = ?,
                                 mobile = ?,
                                 course = ?,
-                                department = ?
+                                department = ?,
+                                gender = ?,
+                                dob = ?,
+                                address = ?,
+                                city = ?,
+                                state = ?,
+                                academicYear = ?,
+                                admissionYear = ?,
+                                graduationYear = ?,
+                                tenthPercentage = ?,
+                                twelfthPercentage = ?,
+                                cgpa = ?,
+                                skills = ?,
+                                placedCompany = ?,
+                                packageOffered = ?
                             WHERE id = ?
                             """,
                             fullName,
@@ -646,6 +716,20 @@ class PlacementController {
                             mobile,
                             course,
                             department,
+                            emptyToNull(gender),
+                            dobValue,
+                            emptyToNull(address),
+                            emptyToNull(city),
+                            emptyToNull(state),
+                            emptyToNull(academicYear),
+                            emptyToNull(admissionYear),
+                            emptyToNull(graduationYear),
+                            tenthValue,
+                            twelfthValue,
+                            cgpaValue,
+                            emptyToNull(skills),
+                            emptyToNull(placedCompany),
+                            packageValue,
                             id
                     );
 
@@ -657,6 +741,13 @@ class PlacementController {
                     "Student updated successfully"
             );
 
+        } catch (IllegalArgumentException e) {
+
+            return error(
+                    "Invalid profile value: "
+                            + e.getMessage()
+            );
+
         } catch (Exception e) {
 
             return error(
@@ -665,6 +756,7 @@ class PlacementController {
             );
         }
     }
+
 
     // =========================================================
     // STUDENT PROFILE SAVE
@@ -736,7 +828,10 @@ class PlacementController {
             }
 
             String resumeUrl =
-                    saveFile(resume, "resumes");
+                    saveFile(
+                            resume,
+                            "resumes"
+                    );
 
             String profilePhotoUrl =
                     saveFile(
@@ -902,7 +997,6 @@ class PlacementController {
                 );
             }
 
-            // Also keep student table profile columns synchronized.
             db.update(
                     """
                     UPDATE students
@@ -1038,24 +1132,34 @@ class PlacementController {
         profile.put("studentId", studentId);
 
         if (profile.get("profileGender") != null)
-            profile.put("gender",
-                    profile.get("profileGender"));
+            profile.put(
+                    "gender",
+                    profile.get("profileGender")
+            );
 
         if (profile.get("profileDob") != null)
-            profile.put("dob",
-                    profile.get("profileDob"));
+            profile.put(
+                    "dob",
+                    profile.get("profileDob")
+            );
 
         if (profile.get("profileAddress") != null)
-            profile.put("address",
-                    profile.get("profileAddress"));
+            profile.put(
+                    "address",
+                    profile.get("profileAddress")
+            );
 
         if (profile.get("profileCity") != null)
-            profile.put("city",
-                    profile.get("profileCity"));
+            profile.put(
+                    "city",
+                    profile.get("profileCity")
+            );
 
         if (profile.get("profileState") != null)
-            profile.put("state",
-                    profile.get("profileState"));
+            profile.put(
+                    "state",
+                    profile.get("profileState")
+            );
 
         if (profile.get("profileAcademicYear") != null)
             profile.put(
@@ -1353,10 +1457,12 @@ class PlacementController {
                 new HashMap<>();
 
         response.put("status", "success");
+
         response.put(
                 "message",
                 "Admin login successful"
         );
+
         response.put("role", "admin");
         response.put("user", admin);
 
@@ -1437,7 +1543,9 @@ class PlacementController {
                             email
                     );
 
-            Map<String, Object> company = new HashMap<>();
+            Map<String, Object> company =
+                    new HashMap<>();
+
             company.put("company_id", companyId);
             company.put("companyId", companyId);
             company.put("companyName", companyName);
@@ -1450,9 +1558,12 @@ class PlacementController {
             company.put("description", "");
 
             Map<String, Object> response =
-                    success("Company registered successfully");
+                    success(
+                            "Company registered successfully"
+                    );
 
             response.put("company", company);
+
             return response;
 
         } catch (Exception e) {
@@ -1474,11 +1585,20 @@ class PlacementController {
 
         try {
 
-            String companyIdText = value(body, "company_id");
-            String fullName = value(body, "fullName");
-            String email = value(body, "email");
-            String username = value(body, "username");
-            String password = value(body, "password");
+            String companyIdText =
+                    value(body, "company_id");
+
+            String fullName =
+                    value(body, "fullName");
+
+            String email =
+                    value(body, "email");
+
+            String username =
+                    value(body, "username");
+
+            String password =
+                    value(body, "password");
 
             if (companyIdText.isBlank()
                     || fullName.isBlank()
@@ -1494,12 +1614,17 @@ class PlacementController {
             Integer companyId;
 
             try {
-                companyId = Integer.parseInt(companyIdText);
+
+                companyId =
+                        Integer.parseInt(companyIdText);
+
             } catch (NumberFormatException e) {
+
                 return error("Invalid company ID");
             }
 
             if (password.length() < 6) {
+
                 return error(
                         "Password must contain at least 6 characters"
                 );
@@ -1512,7 +1637,9 @@ class PlacementController {
                             companyId
                     );
 
-            if (companyCount == null || companyCount == 0) {
+            if (companyCount == null
+                    || companyCount == 0) {
+
                 return error("Company not found");
             }
 
@@ -1529,8 +1656,12 @@ class PlacementController {
                             username
                     );
 
-            if (accountCount != null && accountCount > 0) {
-                return error("HR email or username already exists");
+            if (accountCount != null
+                    && accountCount > 0) {
+
+                return error(
+                        "HR email or username already exists"
+                );
             }
 
             db.update(
@@ -1559,7 +1690,9 @@ class PlacementController {
                             username
                     );
 
-            Map<String, Object> hr = new HashMap<>();
+            Map<String, Object> hr =
+                    new HashMap<>();
+
             hr.put("hr_id", hrId);
             hr.put("hrId", hrId);
             hr.put("company_id", companyId);
@@ -1569,9 +1702,12 @@ class PlacementController {
             hr.put("username", username);
 
             Map<String, Object> response =
-                    success("HR registered successfully");
+                    success(
+                            "HR registered successfully"
+                    );
 
             response.put("hr", hr);
+
             return response;
 
         } catch (Exception e) {
@@ -1591,10 +1727,15 @@ class PlacementController {
     public Map<String, Object> hrLogin(
             @RequestBody Map<String, Object> body) {
 
-        String username = value(body, "username");
-        String password = value(body, "password");
+        String username =
+                value(body, "username");
 
-        if (username.isBlank() || password.isBlank()) {
+        String password =
+                value(body, "password");
+
+        if (username.isBlank()
+                || password.isBlank()) {
+
             return error(
                     "Username and password are required"
             );
@@ -1628,16 +1769,23 @@ class PlacementController {
                     );
 
             if (rows.isEmpty()) {
+
                 return error(
                         "Invalid HR username or password"
                 );
             }
 
-            Map<String, Object> hr = rows.get(0);
+            Map<String, Object> hr =
+                    rows.get(0);
 
-            Map<String, Object> response = new HashMap<>();
+            Map<String, Object> response =
+                    new HashMap<>();
+
             response.put("status", "success");
-            response.put("message", "HR login successful");
+            response.put(
+                    "message",
+                    "HR login successful"
+            );
             response.put("role", "hr");
             response.put("user", hr);
 
@@ -1653,21 +1801,22 @@ class PlacementController {
     }
 
     // =========================================================
-    // COMPANY LOGIN / HR COMPATIBILITY LOGIN
+    // COMPANY LOGIN
     // =========================================================
-    //
-    // The current frontend calls /auth/company-login.
-    // Keep this endpoint so the existing login page continues
-    // to work. It authenticates an HR account from the hr table.
 
     @PostMapping("/auth/company-login")
     public Map<String, Object> companyLogin(
             @RequestBody Map<String, Object> body) {
 
-        String username = value(body, "username");
-        String password = value(body, "password");
+        String username =
+                value(body, "username");
 
-        if (username.isBlank() || password.isBlank()) {
+        String password =
+                value(body, "password");
+
+        if (username.isBlank()
+                || password.isBlank()) {
+
             return error(
                     "Username and password are required"
             );
@@ -1702,23 +1851,47 @@ class PlacementController {
                     );
 
             if (rows.isEmpty()) {
+
                 return error(
                         "Invalid HR username or password"
                 );
             }
 
-            Map<String, Object> companyUser = rows.get(0);
+            Map<String, Object> companyUser =
+                    rows.get(0);
 
-            companyUser.put("id", companyUser.get("company_id"));
-            companyUser.put("companyId", companyUser.get("company_id"));
+            companyUser.put(
+                    "id",
+                    companyUser.get("company_id")
+            );
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("status", "success");
-            response.put("message", "Company HR login successful");
+            companyUser.put(
+                    "companyId",
+                    companyUser.get("company_id")
+            );
 
-            // Keep "company" for compatibility with the current frontend.
-            response.put("role", "company");
-            response.put("user", companyUser);
+            Map<String, Object> response =
+                    new HashMap<>();
+
+            response.put(
+                    "status",
+                    "success"
+            );
+
+            response.put(
+                    "message",
+                    "Company HR login successful"
+            );
+
+            response.put(
+                    "role",
+                    "company"
+            );
+
+            response.put(
+                    "user",
+                    companyUser
+            );
 
             return response;
 
@@ -1756,7 +1929,7 @@ class PlacementController {
     }
 
     // =========================================================
-    // GET HR ACCOUNTS FOR A COMPANY
+    // GET HR ACCOUNTS FOR COMPANY
     // =========================================================
 
     @GetMapping("/companies/{companyId}/hr")
@@ -1814,6 +1987,7 @@ class PlacementController {
             @PathVariable int companyId) {
 
         try {
+
             List<Map<String, Object>> rows =
                     db.queryForList(
                             """
@@ -1834,19 +2008,43 @@ class PlacementController {
                     );
 
             if (rows.isEmpty()) {
-                return error("Company not found");
+
+                return error(
+                        "Company not found"
+                );
             }
 
-            Map<String, Object> company = rows.get(0);
-            company.put("id", company.get("company_id"));
-            company.put("companyId", company.get("company_id"));
+            Map<String, Object> company =
+                    rows.get(0);
 
-            Map<String, Object> response = success("Company fetched successfully");
-            response.put("company", company);
+            company.put(
+                    "id",
+                    company.get("company_id")
+            );
+
+            company.put(
+                    "companyId",
+                    company.get("company_id")
+            );
+
+            Map<String, Object> response =
+                    success(
+                            "Company fetched successfully"
+                    );
+
+            response.put(
+                    "company",
+                    company
+            );
+
             return response;
 
         } catch (Exception e) {
-            return error("Unable to fetch company: " + e.getMessage());
+
+            return error(
+                    "Unable to fetch company: "
+                            + e.getMessage()
+            );
         }
     }
 
@@ -1860,43 +2058,91 @@ class PlacementController {
             @RequestBody Map<String, Object> body) {
 
         try {
-            String companyName = value(body, "companyName");
-            String email = value(body, "email");
-            String phone = value(body, "phone");
-            String website = value(body, "website");
-            String type = value(body, "type");
-            String industry = value(body, "industry");
-            String location = value(body, "location");
-            String username = value(body, "username");
-            String description = value(body, "description");
 
-            if (type.isBlank() && !industry.isBlank()) {
+            String companyName =
+                    value(body, "companyName");
+
+            String email =
+                    value(body, "email");
+
+            String phone =
+                    value(body, "phone");
+
+            String website =
+                    value(body, "website");
+
+            String type =
+                    value(body, "type");
+
+            String industry =
+                    value(body, "industry");
+
+            String location =
+                    value(body, "location");
+
+            String username =
+                    value(body, "username");
+
+            String description =
+                    value(body, "description");
+
+            if (type.isBlank()
+                    && !industry.isBlank()) {
+
                 type = industry;
             }
 
-            if (companyName.isBlank() || email.isBlank() || phone.isBlank()
-                    || website.isBlank() || type.isBlank() || location.isBlank()) {
-                return error("Company name, email, phone, website, industry and location are required");
+            if (companyName.isBlank()
+                    || email.isBlank()
+                    || phone.isBlank()
+                    || website.isBlank()
+                    || type.isBlank()
+                    || location.isBlank()) {
+
+                return error(
+                        "Company name, email, phone, website, industry and location are required"
+                );
             }
 
-            Integer existing = db.queryForObject(
-                    "SELECT COUNT(*) FROM companies WHERE company_id = ?",
-                    Integer.class, companyId);
+            Integer existing =
+                    db.queryForObject(
+                            """
+                            SELECT COUNT(*)
+                            FROM companies
+                            WHERE company_id = ?
+                            """,
+                            Integer.class,
+                            companyId
+                    );
 
-            if (existing == null || existing == 0) {
-                return error("Company not found");
+            if (existing == null
+                    || existing == 0) {
+
+                return error(
+                        "Company not found"
+                );
             }
 
-            Integer duplicate = db.queryForObject(
-                    """
-                    SELECT COUNT(*) FROM companies
-                    WHERE (email = ? OR companyName = ?)
-                      AND company_id <> ?
-                    """,
-                    Integer.class, email, companyName, companyId);
+            Integer duplicate =
+                    db.queryForObject(
+                            """
+                            SELECT COUNT(*)
+                            FROM companies
+                            WHERE (email = ? OR companyName = ?)
+                              AND company_id <> ?
+                            """,
+                            Integer.class,
+                            email,
+                            companyName,
+                            companyId
+                    );
 
-            if (duplicate != null && duplicate > 0) {
-                return error("Another company already uses this email or company name");
+            if (duplicate != null
+                    && duplicate > 0) {
+
+                return error(
+                        "Another company already uses this email or company name"
+                );
             }
 
             db.update(
@@ -1912,32 +2158,69 @@ class PlacementController {
                         description = ?
                     WHERE company_id = ?
                     """,
-                    companyName, email, phone, website, type, location,
-                    username, description, companyId);
+                    companyName,
+                    email,
+                    phone,
+                    website,
+                    type,
+                    location,
+                    username,
+                    description,
+                    companyId
+            );
 
-            Map<String, Object> company = db.queryForMap(
-                    """
-                    SELECT company_id, companyName, email, phone, website, type, location,
-                           username, description
-                    FROM companies
-                    WHERE company_id = ?
-                    """,
-                    companyId);
+            Map<String, Object> company =
+                    db.queryForMap(
+                            """
+                            SELECT
+                                company_id,
+                                companyName,
+                                email,
+                                phone,
+                                website,
+                                type,
+                                location,
+                                username,
+                                description
+                            FROM companies
+                            WHERE company_id = ?
+                            """,
+                            companyId
+                    );
 
-            company.put("id", company.get("company_id"));
-            company.put("companyId", company.get("company_id"));
+            company.put(
+                    "id",
+                    company.get("company_id")
+            );
 
-            Map<String, Object> response = success("Company profile updated successfully");
-            response.put("company", company);
+            company.put(
+                    "companyId",
+                    company.get("company_id")
+            );
+
+            Map<String, Object> response =
+                    success(
+                            "Company profile updated successfully"
+                    );
+
+            response.put(
+                    "company",
+                    company
+            );
+
             return response;
 
         } catch (Exception e) {
-            return error("Company profile update failed: " + e.getMessage());
+
+            return error(
+                    "Company profile update failed: "
+                            + e.getMessage()
+            );
         }
     }
 
     // =========================================================
-    // GET PLACEMENT DRIVES
+    // GET ALL PLACEMENT DRIVES
     // =========================================================
 
     @GetMapping("/placement-drives")
@@ -1949,16 +2232,70 @@ class PlacementController {
                     d.drive_id,
                     d.company_id,
                     c.companyName,
+
                     d.jobTitle,
                     d.eligibility,
                     d.jobType,
                     d.drive_Date,
-                    d.package_offered
+                    d.package_offered,
+
+                    d.application_deadline,
+                    d.minimum_cgpa,
+                    d.location,
+                    d.skills,
+                    d.description,
+                    d.approval_status
+
                 FROM placement_drives d
+
                 INNER JOIN companies c
                     ON d.company_id = c.company_id
+
+                WHERE d.approval_status = 'APPROVED'
+
                 ORDER BY d.drive_id DESC
                 """
+        );
+    }
+
+    // =========================================================
+    // GET PLACEMENT DRIVES FOR COMPANY
+    // =========================================================
+
+    @GetMapping("/placement-drives/company/{companyId}")
+    public List<Map<String, Object>> getCompanyPlacementDrives(
+            @PathVariable int companyId) {
+
+        return db.queryForList(
+                """
+                SELECT
+                    d.drive_id,
+                    d.company_id,
+                    c.companyName,
+
+                    d.jobTitle,
+                    d.eligibility,
+                    d.jobType,
+                    d.drive_Date,
+                    d.package_offered,
+
+                    d.application_deadline,
+                    d.minimum_cgpa,
+                    d.location,
+                    d.skills,
+                    d.description,
+                    d.approval_status
+
+                FROM placement_drives d
+
+                INNER JOIN companies c
+                    ON d.company_id = c.company_id
+
+                WHERE d.company_id = ?
+
+                ORDER BY d.drive_id DESC
+                """,
+                companyId
         );
     }
 
@@ -1972,10 +2309,8 @@ class PlacementController {
 
         try {
 
-            Integer companyId =
-                    Integer.parseInt(
-                            value(body, "company_id")
-                    );
+            String companyIdText =
+                    value(body, "company_id");
 
             String jobTitle =
                     value(body, "jobTitle");
@@ -1992,36 +2327,601 @@ class PlacementController {
             String packageOffered =
                     value(body, "package_offered");
 
-            db.update(
-                    """
-                    INSERT INTO placement_drives
-                    (
-                        company_id,
-                        jobTitle,
-                        eligibility,
-                        jobType,
-                        drive_Date,
-                        package_offered
-                    )
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                    companyId,
-                    jobTitle,
-                    eligibility,
-                    jobType,
-                    Date.valueOf(driveDate),
-                    Double.parseDouble(packageOffered)
+            String applicationDeadline =
+                    value(body, "application_deadline");
+
+            String minimumCgpa =
+                    value(body, "minimum_cgpa");
+
+            String location =
+                    value(body, "location");
+
+            String skills =
+                    value(body, "skills");
+
+            String description =
+                    value(body, "description");
+
+            if (companyIdText.isBlank()
+                    || jobTitle.isBlank()
+                    || eligibility.isBlank()
+                    || jobType.isBlank()
+                    || driveDate.isBlank()
+                    || packageOffered.isBlank()) {
+
+                return error(
+                        "Company, job title, eligibility, job type, drive date and package are required"
+                );
+            }
+
+            Integer companyId;
+
+            try {
+
+                companyId =
+                        Integer.parseInt(
+                                companyIdText
+                        );
+
+            } catch (NumberFormatException e) {
+
+                return error(
+                        "Invalid company ID"
+                );
+            }
+
+            Integer companyCount =
+                    db.queryForObject(
+                            """
+                            SELECT COUNT(*)
+                            FROM companies
+                            WHERE company_id = ?
+                            """,
+                            Integer.class,
+                            companyId
+                    );
+
+            if (companyCount == null
+                    || companyCount == 0) {
+
+                return error(
+                        "Company not found"
+                );
+            }
+
+            Date driveDateValue;
+
+            try {
+
+                driveDateValue =
+                        Date.valueOf(
+                                driveDate
+                        );
+
+            } catch (IllegalArgumentException e) {
+
+                return error(
+                        "Invalid drive date. Use YYYY-MM-DD format"
+                );
+            }
+
+            Double packageValue;
+
+            try {
+
+                packageValue =
+                        Double.parseDouble(
+                                packageOffered
+                        );
+
+            } catch (NumberFormatException e) {
+
+                return error(
+                        "Package must be a valid number"
+                );
+            }
+
+            Date deadlineValue = null;
+
+            if (!applicationDeadline.isBlank()) {
+
+                try {
+
+                    deadlineValue =
+                            Date.valueOf(
+                                    applicationDeadline
+                            );
+
+                } catch (IllegalArgumentException e) {
+
+                    return error(
+                            "Invalid application deadline. Use YYYY-MM-DD format"
+                    );
+                }
+            }
+
+            Double cgpaValue = null;
+
+            if (!minimumCgpa.isBlank()) {
+
+                try {
+
+                    cgpaValue =
+                            Double.parseDouble(
+                                    minimumCgpa
+                            );
+
+                } catch (NumberFormatException e) {
+
+                    return error(
+                            "Minimum CGPA must be a valid number"
+                    );
+                }
+
+                if (cgpaValue < 0
+                        || cgpaValue > 10) {
+
+                    return error(
+                            "Minimum CGPA must be between 0 and 10"
+                    );
+                }
+            }
+
+            int affected =
+                    db.update(
+                            """
+                            INSERT INTO placement_drives
+                            (
+                                company_id,
+                                jobTitle,
+                                eligibility,
+                                jobType,
+                                drive_Date,
+                                package_offered,
+                                application_deadline,
+                                minimum_cgpa,
+                                location,
+                                skills,
+                                description,
+                                approval_status
+                            )
+                            VALUES
+                            (
+                                ?, ?, ?, ?, ?, ?,
+                                ?, ?, ?, ?, ?, ?
+                            )
+                            """,
+                            companyId,
+                            jobTitle,
+                            eligibility,
+                            jobType,
+                            driveDateValue,
+                            packageValue,
+                            deadlineValue,
+                            cgpaValue,
+                            location,
+                            skills,
+                            description,
+                            "PENDING"
+                    );
+
+            if (affected == 0) {
+
+                return error(
+                        "Placement drive could not be created"
+                );
+            }
+
+            Integer driveId =
+                    db.queryForObject(
+                            """
+                            SELECT drive_id
+                            FROM placement_drives
+                            WHERE company_id = ?
+                              AND jobTitle = ?
+                              AND drive_Date = ?
+                            ORDER BY drive_id DESC
+                            LIMIT 1
+                            """,
+                            Integer.class,
+                            companyId,
+                            jobTitle,
+                            driveDateValue
+                    );
+
+            Map<String, Object> response =
+                    success(
+                            "Placement drive created successfully"
+                    );
+
+            response.put(
+                    "drive_id",
+                    driveId
             );
 
-            return success(
-                    "Placement drive created successfully"
-            );
+            return response;
 
         } catch (Exception e) {
 
             return error(
                     "Placement drive creation failed: "
                             + e.getMessage()
+            );
+        }
+    }
+
+    // =========================================================
+    // UPDATE PLACEMENT DRIVE
+    // =========================================================
+
+    @PutMapping("/placement-drives/{driveId}")
+    public Map<String, Object> updatePlacementDrive(
+            @PathVariable int driveId,
+            @RequestBody Map<String, Object> body) {
+
+        try {
+
+            String jobTitle =
+                    value(body, "jobTitle");
+
+            String eligibility =
+                    value(body, "eligibility");
+
+            String jobType =
+                    value(body, "jobType");
+
+            String driveDate =
+                    value(body, "drive_Date");
+
+            String packageOffered =
+                    value(body, "package_offered");
+
+            String applicationDeadline =
+                    value(body, "application_deadline");
+
+            String minimumCgpa =
+                    value(body, "minimum_cgpa");
+
+            String location =
+                    value(body, "location");
+
+            String skills =
+                    value(body, "skills");
+
+            String description =
+                    value(body, "description");
+
+            if (jobTitle.isBlank()
+                    || eligibility.isBlank()
+                    || jobType.isBlank()
+                    || driveDate.isBlank()
+                    || packageOffered.isBlank()) {
+
+                return error(
+                        "Job title, eligibility, job type, drive date and package are required"
+                );
+            }
+
+            Integer driveCount =
+                    db.queryForObject(
+                            """
+                            SELECT COUNT(*)
+                            FROM placement_drives
+                            WHERE drive_id = ?
+                            """,
+                            Integer.class,
+                            driveId
+                    );
+
+            if (driveCount == null
+                    || driveCount == 0) {
+
+                return error(
+                        "Placement drive not found"
+                );
+            }
+
+            Date driveDateValue;
+
+            try {
+
+                driveDateValue =
+                        Date.valueOf(
+                                driveDate
+                        );
+
+            } catch (IllegalArgumentException e) {
+
+                return error(
+                        "Invalid drive date. Use YYYY-MM-DD format"
+                );
+            }
+
+            Double packageValue;
+
+            try {
+
+                packageValue =
+                        Double.parseDouble(
+                                packageOffered
+                        );
+
+            } catch (NumberFormatException e) {
+
+                return error(
+                        "Package must be a valid number"
+                );
+            }
+
+            Date deadlineValue = null;
+
+            if (!applicationDeadline.isBlank()) {
+
+                try {
+
+                    deadlineValue =
+                            Date.valueOf(
+                                    applicationDeadline
+                            );
+
+                } catch (IllegalArgumentException e) {
+
+                    return error(
+                            "Invalid application deadline. Use YYYY-MM-DD format"
+                    );
+                }
+            }
+
+            Double cgpaValue = null;
+
+            if (!minimumCgpa.isBlank()) {
+
+                try {
+
+                    cgpaValue =
+                            Double.parseDouble(
+                                    minimumCgpa
+                            );
+
+                } catch (NumberFormatException e) {
+
+                    return error(
+                            "Minimum CGPA must be a valid number"
+                    );
+                }
+
+                if (cgpaValue < 0
+                        || cgpaValue > 10) {
+
+                    return error(
+                            "Minimum CGPA must be between 0 and 10"
+                    );
+                }
+            }
+
+            int affected =
+                    db.update(
+                            """
+                            UPDATE placement_drives
+                            SET
+                                jobTitle = ?,
+                                eligibility = ?,
+                                jobType = ?,
+                                drive_Date = ?,
+                                package_offered = ?,
+                                application_deadline = ?,
+                                minimum_cgpa = ?,
+                                location = ?,
+                                skills = ?,
+                                description = ?,
+                                approval_status = 'PENDING'
+                            WHERE drive_id = ?
+                            """,
+                            jobTitle,
+                            eligibility,
+                            jobType,
+                            driveDateValue,
+                            packageValue,
+                            deadlineValue,
+                            cgpaValue,
+                            location,
+                            skills,
+                            description,
+                            driveId
+                    );
+
+            if (affected == 0) {
+
+                return error(
+                        "Placement drive was not updated"
+                );
+            }
+
+            return success(
+                    "Placement drive updated successfully"
+            );
+
+        } catch (Exception e) {
+
+            return error(
+                    "Placement drive update failed: "
+                            + e.getMessage()
+            );
+        }
+    }
+
+    // =========================================================
+    // DELETE PLACEMENT DRIVE
+    // =========================================================
+
+    @DeleteMapping("/placement-drives/{driveId}")
+    public Map<String, Object> deletePlacementDrive(
+            @PathVariable int driveId) {
+
+        try {
+
+            Integer driveCount =
+                    db.queryForObject(
+                            """
+                            SELECT COUNT(*)
+                            FROM placement_drives
+                            WHERE drive_id = ?
+                            """,
+                            Integer.class,
+                            driveId
+                    );
+
+            if (driveCount == null
+                    || driveCount == 0) {
+
+                return error(
+                        "Placement drive not found"
+                );
+            }
+
+            try {
+
+                db.update(
+                        """
+                        DELETE FROM job_applications
+                        WHERE drive_id = ?
+                        """,
+                        driveId
+                );
+
+            } catch (Exception ignored) {
+
+                // Continue when no dependent applications exist.
+            }
+
+            int affected =
+                    db.update(
+                            """
+                            DELETE FROM placement_drives
+                            WHERE drive_id = ?
+                            """,
+                            driveId
+                    );
+
+            if (affected == 0) {
+
+                return error(
+                        "Placement drive could not be deleted"
+                );
+            }
+
+            return success(
+                    "Placement drive deleted successfully"
+            );
+
+        } catch (Exception e) {
+
+            return error(
+                    "Placement drive deletion failed: "
+                            + e.getMessage()
+            );
+        }
+    }
+
+    // =========================================================
+    // GET PENDING PLACEMENT DRIVES FOR ADMIN
+    // =========================================================
+
+    @GetMapping("/admin/placement-drives/pending")
+    public List<Map<String, Object>> getPendingPlacementDrives() {
+
+        return db.queryForList(
+                """
+                SELECT
+                    d.drive_id,
+                    d.company_id,
+                    c.companyName,
+                    d.jobTitle,
+                    d.eligibility,
+                    d.jobType,
+                    d.drive_Date,
+                    d.package_offered,
+                    d.application_deadline,
+                    d.minimum_cgpa,
+                    d.location,
+                    d.skills,
+                    d.description,
+                    d.approval_status
+                FROM placement_drives d
+                INNER JOIN companies c
+                    ON d.company_id = c.company_id
+                WHERE d.approval_status = 'PENDING'
+                ORDER BY d.drive_id DESC
+                """
+        );
+    }
+
+    // =========================================================
+    // APPROVE PLACEMENT DRIVE
+    // =========================================================
+
+    @PutMapping("/placement-drives/{driveId}/approve")
+    public Map<String, Object> approvePlacementDrive(
+            @PathVariable int driveId) {
+
+        try {
+
+            int affected = db.update(
+                    """
+                    UPDATE placement_drives
+                    SET approval_status = 'APPROVED'
+                    WHERE drive_id = ?
+                    """,
+                    driveId
+            );
+
+            if (affected == 0) {
+                return error("Placement drive not found");
+            }
+
+            return success(
+                    "Placement drive approved successfully"
+            );
+
+        } catch (Exception e) {
+
+            return error(
+                    "Approval failed: " + e.getMessage()
+            );
+        }
+    }
+
+    // =========================================================
+    // REJECT PLACEMENT DRIVE
+    // =========================================================
+
+    @PutMapping("/placement-drives/{driveId}/reject")
+    public Map<String, Object> rejectPlacementDrive(
+            @PathVariable int driveId) {
+
+        try {
+
+            int affected = db.update(
+                    """
+                    UPDATE placement_drives
+                    SET approval_status = 'REJECTED'
+                    WHERE drive_id = ?
+                    """,
+                    driveId
+            );
+
+            if (affected == 0) {
+                return error("Placement drive not found");
+            }
+
+            return success(
+                    "Placement drive rejected successfully"
+            );
+
+        } catch (Exception e) {
+
+            return error(
+                    "Rejection failed: " + e.getMessage()
             );
         }
     }
@@ -2045,6 +2945,25 @@ class PlacementController {
                     Integer.parseInt(
                             value(body, "drive_id")
                     );
+
+            Integer approvedCount =
+                    db.queryForObject(
+                            """
+                            SELECT COUNT(*)
+                            FROM placement_drives
+                            WHERE drive_id = ?
+                              AND approval_status = 'APPROVED'
+                            """,
+                            Integer.class,
+                            driveId
+                    );
+
+            if (approvedCount == null || approvedCount == 0) {
+
+                return error(
+                        "This placement drive is not approved by admin"
+                );
+            }
 
             Integer count =
                     db.queryForObject(
@@ -2142,6 +3061,11 @@ class PlacementController {
                     d.jobType,
                     d.drive_Date,
                     d.package_offered,
+                    d.application_deadline,
+                    d.minimum_cgpa,
+                    d.location,
+                    d.skills,
+                    d.description,
                     c.companyName
                 FROM job_applications a
                 INNER JOIN students s
@@ -2158,7 +3082,7 @@ class PlacementController {
     }
 
     // =========================================================
-    // CREATE PLACEMENT ROUND
+    // CREATE PLACEMENT ROUND - COMPANY ONLY
     // =========================================================
 
     @PostMapping("/placement-rounds")
@@ -2167,18 +3091,42 @@ class PlacementController {
 
         try {
 
-            String roundName =
-                    value(body, "round_name");
+            String roundName = value(body, "round_name");
+            Integer applicationId = Integer.parseInt(value(body, "application_id"));
+            Integer driveId = Integer.parseInt(value(body, "drive_id"));
+            Integer companyId = Integer.parseInt(value(body, "company_id"));
 
-            Integer applicationId =
-                    Integer.parseInt(
-                            value(body, "application_id")
-                    );
+            Integer ownership = db.queryForObject(
+                    """
+                    SELECT COUNT(*)
+                    FROM placement_drives
+                    WHERE drive_id = ?
+                      AND company_id = ?
+                    """,
+                    Integer.class,
+                    driveId,
+                    companyId
+            );
 
-            Integer driveId =
-                    Integer.parseInt(
-                            value(body, "drive_id")
-                    );
+            if (ownership == null || ownership == 0) {
+                return error("This company does not own the selected placement drive");
+            }
+
+            Integer applicationValid = db.queryForObject(
+                    """
+                    SELECT COUNT(*)
+                    FROM job_applications
+                    WHERE application_id = ?
+                      AND drive_id = ?
+                    """,
+                    Integer.class,
+                    applicationId,
+                    driveId
+            );
+
+            if (applicationValid == null || applicationValid == 0) {
+                return error("Selected student application does not belong to this placement drive");
+            }
 
             db.update(
                     """
@@ -2195,21 +3143,15 @@ class PlacementController {
                     driveId
             );
 
-            return success(
-                    "Placement round created successfully"
-            );
+            return success("Placement round created successfully");
 
         } catch (Exception e) {
-
-            return error(
-                    "Placement round creation failed: "
-                            + e.getMessage()
-            );
+            return error("Placement round creation failed: " + e.getMessage());
         }
     }
 
     // =========================================================
-    // GET PLACEMENT ROUNDS
+    // GET ALL PLACEMENT ROUNDS
     // =========================================================
 
     @GetMapping("/placement-rounds")
@@ -2227,6 +3169,71 @@ class PlacementController {
                 """
         );
     }
+
+    // =========================================================
+    // GET ROUNDS FOR A COMPANY DRIVE
+    // =========================================================
+
+    @GetMapping("/placement-rounds/drive/{driveId}")
+    public List<Map<String, Object>> getPlacementRoundsByDrive(
+            @PathVariable int driveId) {
+
+        return db.queryForList(
+                """
+                SELECT
+                    r.round_id,
+                    r.round_name,
+                    r.application_id,
+                    r.drive_id
+                FROM placement_rounds r
+                INNER JOIN placement_drives d
+                    ON r.drive_id = d.drive_id
+                WHERE r.drive_id = ?
+                ORDER BY r.round_id DESC
+                """,
+                driveId
+        );
+    }
+
+    // =========================================================
+    // DELETE PLACEMENT ROUND - COMPANY ONLY
+    // =========================================================
+
+    @DeleteMapping("/placement-rounds/{roundId}")
+    public Map<String, Object> deletePlacementRound(
+            @PathVariable int roundId,
+            @RequestParam(required = false) Integer companyId) {
+
+        try {
+
+            if (companyId == null) {
+                return error("Company ID is required");
+            }
+
+            int affected = db.update(
+                    """
+                    DELETE r
+                    FROM placement_rounds r
+                    INNER JOIN placement_drives d
+                        ON r.drive_id = d.drive_id
+                    WHERE r.round_id = ?
+                      AND d.company_id = ?
+                    """,
+                    roundId,
+                    companyId
+            );
+
+            if (affected == 0) {
+                return error("Placement round not found or company is not authorized");
+            }
+
+            return success("Placement round deleted successfully");
+
+        } catch (Exception e) {
+            return error("Placement round deletion failed: " + e.getMessage());
+        }
+    }
+
 
     // =========================================================
     // CREATE RESULT
@@ -2507,7 +3514,473 @@ class PlacementController {
 
         } catch (Exception e) {
 
+            e.printStackTrace();
+
             return List.of();
+        }
+    }
+
+    // =========================================================
+    // CREATE NOTIFICATION
+    // =========================================================
+
+    @PostMapping("/notifications")
+    public ResponseEntity<?> createNotification(
+            @RequestBody Map<String, Object> body) {
+
+        try {
+
+            String notificationType =
+                    value(body, "notificationType");
+
+            String title =
+                    value(body, "title");
+
+            String message =
+                    value(body, "message");
+
+            if (title.isBlank()) {
+
+                return ResponseEntity.badRequest()
+                        .body(
+                                Map.of(
+                                        "message",
+                                        "Notification title is required"
+                                )
+                        );
+            }
+
+            if (message.isBlank()) {
+
+                return ResponseEntity.badRequest()
+                        .body(
+                                Map.of(
+                                        "message",
+                                        "Notification message is required"
+                                )
+                        );
+            }
+
+            // =====================================================
+            // ALL STUDENTS
+            // =====================================================
+
+            if ("all".equalsIgnoreCase(notificationType)
+                    || "all students".equalsIgnoreCase(notificationType)) {
+
+                List<Map<String, Object>> students =
+                        db.queryForList(
+                                """
+                                SELECT
+                                    id,
+                                    student_id,
+                                    fullName,
+                                    email,
+                                    mobile
+                                FROM students
+                                ORDER BY id
+                                """
+                        );
+
+                int count = 0;
+
+                for (Map<String, Object> student : students) {
+
+                    db.update(
+                            """
+                            INSERT INTO notifications
+                            (
+                                studentId,
+                                studentName,
+                                email,
+                                mobile,
+                                title,
+                                message,
+                                isRead,
+                                sendEmail,
+                                sendMobile,
+                                emailStatus,
+                                mobileStatus,
+                                overallStatus
+                            )
+                            VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0,
+                                    'Not Sent',
+                                    'Not Sent',
+                                    'Created')
+                            """,
+                            student.get("student_id"),
+                            student.get("fullName"),
+                            student.get("email"),
+                            student.get("mobile"),
+                            title,
+                            message
+                    );
+
+                    count++;
+                }
+
+                return ResponseEntity.ok(
+                        Map.of(
+                                "status",
+                                "success",
+                                "message",
+                                "Notification sent to all students",
+                                "count",
+                                count
+                        )
+                );
+            }
+
+            // =====================================================
+            // SELECTED STUDENTS
+            // =====================================================
+
+            if ("selected".equalsIgnoreCase(notificationType)
+                    || "selected students".equalsIgnoreCase(notificationType)) {
+
+                Object selectedStudents =
+                        body.get("studentIds");
+
+                if (!(selectedStudents instanceof List<?> studentIds)
+                        || studentIds.isEmpty()) {
+
+                    return ResponseEntity.badRequest()
+                            .body(
+                                    Map.of(
+                                            "message",
+                                            "Please select at least one student"
+                                    )
+                            );
+                }
+
+                int count = 0;
+
+                for (Object studentIdObject : studentIds) {
+
+                    String studentId =
+                            String.valueOf(
+                                    studentIdObject
+                            ).trim();
+
+                    if (studentId.isBlank()) {
+                        continue;
+                    }
+
+                    List<Map<String, Object>> students =
+                            db.queryForList(
+                                    """
+                                    SELECT
+                                        id,
+                                        student_id,
+                                        fullName,
+                                        email,
+                                        mobile
+                                    FROM students
+                                    WHERE student_id = ?
+                                    """,
+                                    studentId
+                            );
+
+                    if (students.isEmpty()) {
+                        continue;
+                    }
+
+                    Map<String, Object> student =
+                            students.get(0);
+
+                    db.update(
+                            """
+                            INSERT INTO notifications
+                            (
+                                studentId,
+                                studentName,
+                                email,
+                                mobile,
+                                title,
+                                message,
+                                isRead,
+                                sendEmail,
+                                sendMobile,
+                                emailStatus,
+                                mobileStatus,
+                                overallStatus
+                            )
+                            VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0,
+                                    'Not Sent',
+                                    'Not Sent',
+                                    'Created')
+                            """,
+                            student.get("student_id"),
+                            student.get("fullName"),
+                            student.get("email"),
+                            student.get("mobile"),
+                            title,
+                            message
+                    );
+
+                    count++;
+                }
+
+                if (count == 0) {
+
+                    return ResponseEntity.badRequest()
+                            .body(
+                                    Map.of(
+                                            "message",
+                                            "No valid students were selected"
+                                    )
+                            );
+                }
+
+                return ResponseEntity.ok(
+                        Map.of(
+                                "status",
+                                "success",
+                                "message",
+                                "Notification sent to selected students",
+                                "count",
+                                count
+                        )
+                );
+            }
+
+            return ResponseEntity.badRequest()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    "Invalid notification type"
+                            )
+                    );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return ResponseEntity.internalServerError()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    "Failed to create notification",
+                                    "error",
+                                    e.getMessage() == null
+                                            ? "Unknown error"
+                                            : e.getMessage()
+                            )
+                    );
+        }
+    }
+
+    // =========================================================
+    // GET STUDENT NOTIFICATIONS
+    // =========================================================
+
+    @GetMapping("/notifications/student/{studentId}")
+    public List<Map<String, Object>> getStudentNotifications(
+            @PathVariable String studentId) {
+
+        try {
+
+            return db.queryForList(
+                    """
+                    SELECT *
+                    FROM notifications
+                    WHERE studentId = ?
+                    ORDER BY id DESC
+                    """,
+                    studentId
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return List.of();
+        }
+    }
+
+    // =========================================================
+    // GET SINGLE NOTIFICATION
+    // =========================================================
+
+    @GetMapping("/notifications/{id}")
+    public ResponseEntity<?> getNotification(
+            @PathVariable Long id) {
+
+        try {
+
+            List<Map<String, Object>> result =
+                    db.queryForList(
+                            """
+                            SELECT *
+                            FROM notifications
+                            WHERE id = ?
+                            """,
+                            id
+                    );
+
+            if (result.isEmpty()) {
+
+                return ResponseEntity.notFound()
+                        .build();
+            }
+
+            return ResponseEntity.ok(
+                    result.get(0)
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return ResponseEntity.internalServerError()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    "Failed to get notification"
+                            )
+                    );
+        }
+    }
+
+    // =========================================================
+    // MARK NOTIFICATION AS READ
+    // =========================================================
+
+    @PutMapping("/notifications/{id}/read")
+    public ResponseEntity<?> markNotificationAsRead(
+            @PathVariable Long id) {
+
+        try {
+
+            int updated =
+                    db.update(
+                            """
+                            UPDATE notifications
+                            SET isRead = 1
+                            WHERE id = ?
+                            """,
+                            id
+                    );
+
+            if (updated == 0) {
+
+                return ResponseEntity.notFound()
+                        .build();
+            }
+
+            return ResponseEntity.ok(
+                    Map.of(
+                            "status",
+                            "success",
+                            "message",
+                            "Notification marked as read"
+                    )
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return ResponseEntity.internalServerError()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    "Failed to mark notification as read"
+                            )
+                    );
+        }
+    }
+
+    // =========================================================
+    // MARK ALL STUDENT NOTIFICATIONS AS READ
+    // =========================================================
+
+    @PutMapping("/notifications/student/{studentId}/read-all")
+    public ResponseEntity<?> markAllStudentNotificationsAsRead(
+            @PathVariable String studentId) {
+
+        try {
+
+            int updated =
+                    db.update(
+                            """
+                            UPDATE notifications
+                            SET isRead = 1
+                            WHERE studentId = ?
+                            """,
+                            studentId
+                    );
+
+            return ResponseEntity.ok(
+                    Map.of(
+                            "status",
+                            "success",
+                            "message",
+                            "All notifications marked as read",
+                            "count",
+                            updated
+                    )
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return ResponseEntity.internalServerError()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    "Failed to mark all notifications as read"
+                            )
+                    );
+        }
+    }
+
+    // =========================================================
+    // DELETE NOTIFICATION
+    // =========================================================
+
+    @DeleteMapping("/notifications/{id}")
+    public ResponseEntity<?> deleteNotification(
+            @PathVariable Long id) {
+
+        try {
+
+            int deleted =
+                    db.update(
+                            """
+                            DELETE FROM notifications
+                            WHERE id = ?
+                            """,
+                            id
+                    );
+
+            if (deleted == 0) {
+
+                return ResponseEntity.notFound()
+                        .build();
+            }
+
+            return ResponseEntity.ok(
+                    Map.of(
+                            "status",
+                            "success",
+                            "message",
+                            "Notification deleted"
+                    )
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return ResponseEntity.internalServerError()
+                    .body(
+                            Map.of(
+                                    "message",
+                                    "Failed to delete notification"
+                            )
+                    );
         }
     }
 
@@ -2525,6 +3998,13 @@ class PlacementController {
         return value == null
                 ? ""
                 : String.valueOf(value).trim();
+    }
+
+    private String emptyToNull(String value) {
+
+        return value == null || value.isBlank()
+                ? null
+                : value.trim();
     }
 
     // =========================================================

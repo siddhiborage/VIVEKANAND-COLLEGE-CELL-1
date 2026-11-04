@@ -781,7 +781,7 @@
                 </h2>
 
                 <p>
-                    Enter your registered student email.
+                    Enter the email address registered to the selected account type.
                 </p>
 
             </div>
@@ -967,7 +967,7 @@
                             type="password"
                             id="newPassword"
                             placeholder="Enter new password"
-                            minlength="6"
+                            minlength="12"
                             required>
 
                         <button
@@ -998,7 +998,7 @@
                             type="password"
                             id="confirmNewPassword"
                             placeholder="Confirm new password"
-                            minlength="6"
+                            minlength="12"
                             required>
 
                         <button
@@ -1331,8 +1331,8 @@ async function handleLogin(event) {
 
 
         console.log("LOGIN ENDPOINT:", endpoint);
-
-        console.log("LOGIN REQUEST:", requestBody);
+        // Do not print the password or full request body to the browser console.
+        console.log("LOGIN USERNAME:", username);
 
 
         /* ================================================= */
@@ -1379,13 +1379,15 @@ async function handleLogin(event) {
         console.log("LOGIN RESPONSE:", data);
 
 
-        if (!response.ok) {
-
+        // Some Spring Boot endpoints return {status:"error"} with HTTP 200.
+        // Treat that as a failed login and show the real backend message,
+        // instead of reporting a misleading missing-company-ID error.
+        const apiStatus = String(data.status || "").toLowerCase();
+        if (!response.ok || apiStatus === "error" || data.success === false) {
             throw new Error(
                 data.message ||
-                "Invalid username or password."
+                `Login failed (HTTP ${response.status}).`
             );
-
         }
 
 
@@ -1405,67 +1407,138 @@ async function handleLogin(event) {
 
 
         /* ================================================= */
-        /* SAVE USER INFORMATION */
+        /* NORMALIZE AND SAVE USER INFORMATION */
         /* ================================================= */
 
-        if (data.user) {
-
-            /* ================= COMMON ================= */
-
-            localStorage.setItem(
-                "user",
-                JSON.stringify(data.user)
-            );
-
-            localStorage.setItem(
-                "userRole",
-                role
-            );
-
-
-            /* ================= STUDENT ================= */
-
-            if (role === "student") {
-
-                localStorage.setItem(
-                    "studentUser",
-                    JSON.stringify(data.user)
-                );
-
-
-                localStorage.setItem(
-                    "studentId",
-                    data.user.id
-                );
-
+        // Different backend response versions may return the logged-in
+        // account as data.user, data.company, data.data.user, data.data, etc.
+        // This helper searches those standard response wrappers safely.
+        function collectAccountCandidates(payload, depth = 0, result = []) {
+            if (!payload || typeof payload !== "object" || depth > 3) {
+                return result;
             }
 
-
-            /* ================= ADMIN ================= */
-
-            if (role === "admin") {
-
-                localStorage.setItem(
-                    "adminUser",
-                    JSON.stringify(data.user)
-                );
-
+            if (!Array.isArray(payload) && !result.includes(payload)) {
+                result.push(payload);
             }
 
+            ["user", "company", "student", "admin", "account", "result", "data"].forEach(key => {
+                if (payload[key] && typeof payload[key] === "object") {
+                    collectAccountCandidates(payload[key], depth + 1, result);
+                }
+            });
 
-            /* ================= COMPANY ================= */
-
-            if (role === "company") {
-
-                localStorage.setItem(
-                    "companyUser",
-                    JSON.stringify(data.user)
-                );
-
-            }
-
+            return result;
         }
 
+        const accountCandidates = collectAccountCandidates(data);
+
+        if (role === "company") {
+            // Prefer an explicit company ID. Some APIs return only "id".
+            const nestedCompanyEntity =
+                data.company ||
+                data.data?.company ||
+                data.user?.company ||
+                data.data?.user?.company ||
+                data.data?.data?.company ||
+                null;
+
+            const companySpecificEntity = accountCandidates.find(item =>
+                item.companyName != null ||
+                item.company_name != null ||
+                item.companyID != null ||
+                item.company_id != null ||
+                item.companyId != null
+            );
+
+            // Use an explicit company ID wherever the API supplies one.
+            const explicitCompanyId =
+                data.company_id ?? data.companyId ?? data.id ??
+                accountCandidates
+                    .map(item => item.company_id ?? item.companyId ?? item.companyID)
+                    .find(value => value != null && String(value).trim() !== "");
+
+            let companyEntity =
+                companySpecificEntity ||
+                nestedCompanyEntity ||
+                accountCandidates.find(item =>
+                    item.id != null && (item.name != null || item.email != null || item.username != null)
+                ) ||
+                data.user ||
+                data.company ||
+                data.data?.user ||
+                data.data?.company ||
+                data.data ||
+                null;
+
+            const companyId =
+                explicitCompanyId ??
+                nestedCompanyEntity?.company_id ??
+                nestedCompanyEntity?.companyId ??
+                nestedCompanyEntity?.companyID ??
+                nestedCompanyEntity?.id ??
+                companySpecificEntity?.id ??
+                companyEntity?.id ??
+                null;
+
+            if (!companyEntity || companyId == null || String(companyId).trim() === "") {
+                console.error("Company login response did not contain a usable company account/ID:", data);
+                throw new Error(
+                    "Company login response is missing the company account or ID. " +
+                    "Please check the company-login API response in the backend."
+                );
+            }
+
+            const normalizedCompany = {
+                ...companyEntity,
+                company_id: companyId,
+                companyId: companyId,
+                id: companyEntity.id ?? companyId,
+                role: "company"
+            };
+
+            // The Company Dashboard checks these keys when it initializes.
+            localStorage.setItem("companyUser", JSON.stringify(normalizedCompany));
+            localStorage.setItem("companyId", String(companyId));
+            localStorage.setItem("user", JSON.stringify(normalizedCompany));
+            localStorage.setItem("userRole", "company");
+
+            console.log("COMPANY LOGIN SAVED:", {
+                companyId: String(companyId),
+                companyName: normalizedCompany.companyName || normalizedCompany.name || ""
+            });
+
+        } else {
+            const account =
+                data.user ||
+                data.student ||
+                data.admin ||
+                data.data?.user ||
+                data.data?.student ||
+                data.data?.admin ||
+                null;
+
+            if (!account) {
+                console.error("Login response did not contain an account object:", data);
+                throw new Error("Login response did not contain user information. Please contact the administrator.");
+            }
+
+            localStorage.setItem("user", JSON.stringify(account));
+            localStorage.setItem("userRole", role);
+
+            if (role === "student") {
+                localStorage.setItem("studentUser", JSON.stringify(account));
+
+                const studentId = account.id ?? account.student_id ?? account.studentId;
+                if (studentId != null) {
+                    localStorage.setItem("studentId", String(studentId));
+                }
+            }
+
+            if (role === "admin") {
+                localStorage.setItem("adminUser", JSON.stringify(account));
+            }
+        }
 
         /* ================================================= */
         /* REDIRECT BASED ON ROLE */
@@ -1612,17 +1685,18 @@ async function sendOTP(event) {
             );
 
 
-        const data =
-            await response.json();
-
+        let data = {};
+        try {
+            data = await response.json();
+        } catch (_) {
+            throw new Error("The server returned an invalid response. Check that the backend is running.");
+        }
 
         if (!response.ok) {
-
             throw new Error(
                 data.message ||
-                "Email not found."
+                `Could not send OTP (HTTP ${response.status}). Check the backend endpoint and Gmail configuration.`
             );
-
         }
 
 
@@ -1758,32 +1832,45 @@ async function verifyOTP(event) {
 
     }
 
+    const role =
+        sessionStorage.getItem("resetRole") || "student";
+    const verifyButton =
+        event.submitter || event.target.querySelector('button[type="submit"]');
 
-    /* ================================================= */
-    /* SAVE OTP */
-    /* ================================================= */
+    try {
+        if (verifyButton) {
+            verifyButton.disabled = true;
+            verifyButton.innerText = "Verifying...";
+        }
 
-    sessionStorage.setItem(
-        "resetOTP",
-        otp
-    );
+        const response = await fetch(API_URL + "/auth/verify-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email: email, role: role, otp: otp })
+        });
 
+        const data = await response.json();
+        if (!response.ok || String(data.status || "").toLowerCase() !== "success") {
+            throw new Error(data.message || "OTP verification failed. Request a new OTP.");
+        }
 
-    message.className =
-        "message success";
-
-    message.innerText =
-        "OTP verified. Create your new password.";
-
-    message.style.display =
-        "block";
-
-
-    setTimeout(function() {
-
+        sessionStorage.setItem("resetOTP", otp);
+        message.className = "message success";
+        message.innerText = data.message || "OTP verified.";
+        message.style.display = "block";
         showPasswordStep();
-
-    }, 800);
+    } catch (error) {
+        message.className = "message error";
+        message.innerText = error.message || "OTP verification failed.";
+        message.style.display = "block";
+    } finally {
+        if (verifyButton) {
+            verifyButton.disabled = false;
+            verifyButton.innerText = "Verify OTP";
+        }
+    }
 
 }
 
@@ -1855,13 +1942,13 @@ async function resetPassword(event) {
     }
 
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < 12 || newPassword.length > 64) {
 
         message.className =
             "message error";
 
         message.innerText =
-            "Password must contain at least 6 characters.";
+            "Password must contain 12 to 64 characters.";
 
         message.style.display =
             "block";
@@ -1919,17 +2006,18 @@ async function resetPassword(event) {
             );
 
 
-        const data =
-            await response.json();
-
+        let data = {};
+        try {
+            data = await response.json();
+        } catch (_) {
+            throw new Error("The server returned an invalid response. Check the backend terminal for errors.");
+        }
 
         if (!response.ok) {
-
             throw new Error(
                 data.message ||
-                "Unable to reset password."
+                `Unable to reset password (HTTP ${response.status}).`
             );
-
         }
 
 

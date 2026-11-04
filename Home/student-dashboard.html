@@ -111,19 +111,15 @@
         @media (max-width:900px) { .portal-grid{grid-template-columns:1fr;} }
         @media (max-width:650px) { .search-box{grid-template-columns:1fr;} .search-box button{padding:13px;} .hero-search{padding:24px;} .hero-search h1{font-size:25px;} .quick-grid{grid-template-columns:1fr;} }
 
+        /* Logout button styled to match the Company Dashboard. */
         .logout-btn {
             border: none;
             background: #ffb703;
             color: #111;
-
             padding: 10px 22px;
-
             border-radius: 25px;
-
             font-weight: bold;
-
             cursor: pointer;
-
             transition: 0.3s;
         }
 
@@ -149,6 +145,9 @@
 
         .sidebar {
             width: 250px;
+            height: calc(100vh - 70px);
+            position: sticky;
+            top: 70px;
 
             background: #102b4c;
 
@@ -272,10 +271,11 @@
 
         .main-content {
             flex: 1;
-
+            min-width: 0;
+            height: calc(100vh - 70px);
             padding: 35px 5%;
-
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
 
 
@@ -762,6 +762,27 @@
            COMPANIES
         ===================================================== */
 
+
+        <section id="companies" class="content-section">
+
+         <h2 class="section-title">
+           Companies
+          </h2>
+
+         <div class="application-card drives-panel" style="margin-top:0;">
+
+          <h3>Available Placement Drives</h3>
+
+         <div id="studentDrivesList" class="drive-list">
+
+            <p>Loading placement drives...</p>
+
+         </div>
+
+         </div>
+
+         </section>
+
         .company-grid {
             display: grid;
 
@@ -883,6 +904,7 @@
 
         .application-row {
             background: #f7f9fc;
+            width: 100%;
 
             padding: 18px;
 
@@ -994,6 +1016,8 @@
 
             .sidebar {
                 width: 100%;
+                height: auto;
+                position: static;
             }
 
             .menu {
@@ -1082,6 +1106,83 @@
 
     /* Hide the old dashboard summary from the student landing screen */
 #dashboard { display: none !important; }
+
+/* CONSISTENT TABLE DESIGN ACROSS THE DASHBOARD */
+.main-content .table-container,
+.main-content .table-wrap,
+.main-content .table-responsive,
+.main-content .applicants-table-wrap,
+.main-content .table-card {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: visible;
+    background: #fff;
+    border-radius: 14px;
+}
+
+.main-content table {
+    width: 100% !important;
+    min-width: 650px;
+    border-collapse: collapse !important;
+    border-spacing: 0;
+    background: #fff;
+    table-layout: auto !important;
+    margin: 0;
+}
+
+.main-content table thead th,
+.main-content table th {
+    background: #0b1f3a !important;
+    color: #fff !important;
+    padding: 14px 16px !important;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 0 !important;
+}
+
+.main-content table tbody td,
+.main-content table td {
+    padding: 14px 16px !important;
+    color: #172033;
+    font-size: 13px;
+    line-height: 1.5;
+    vertical-align: middle;
+    border: 0 !important;
+    border-bottom: 1px solid #e8edf3 !important;
+    overflow-wrap: anywhere;
+}
+
+.main-content table tbody tr {
+    background: #fff;
+    transition: background-color .18s ease;
+}
+
+.main-content table tbody tr:nth-child(even) {
+    background: #fbfcfe;
+}
+
+.main-content table tbody tr:hover {
+    background: #f1f6fc;
+}
+
+.main-content table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+@media (max-width: 700px) {
+    .main-content table {
+        min-width: 600px;
+    }
+    .main-content table thead th,
+    .main-content table tbody td {
+        padding: 10px 11px !important;
+        font-size: 12px;
+    }
+}
+
 </style>
 
 </head>
@@ -1231,6 +1332,17 @@
 
             </li>
 
+            <li>
+
+                <button
+                    onclick="showSection('offerLetters', this)">
+
+                    📄 Offer Letter
+
+                </button>
+
+            </li>
+
 
         </ul>
 
@@ -1258,7 +1370,7 @@
 
         <section
             id="dashboard"
-            class="content-section active">
+            class="content-section">
 
             <div class="portal-home">
 
@@ -2162,85 +2274,10 @@
             </h2>
 
 
-            <div class="company-grid">
-
-
-                <div class="company-card">
-
-                    <h3>
-                        Company Opportunities
-                    </h3>
-
-                    <p>
-                        Company opportunities will appear here
-                        when companies are added by the placement
-                        administrator.
-                    </p>
-
-                    <button
-                        class="apply-btn"
-                        onclick="showMessage('Company opportunities will be available soon.', 'success')">
-
-                        View Opportunities
-
-                    </button>
-
-                </div>
-
-
-
-                <div class="company-card">
-
-                    <h3>
-                        Placement Drives
-                    </h3>
-
-                    <p>
-                        Upcoming campus placement drives and
-                        recruitment information will be displayed
-                        here.
-                    </p>
-
-                    <button
-                        class="apply-btn"
-                        onclick="showSection('companies', this); loadPlacementDrives()">
-
-                        View Drives
-
-                    </button>
-
-                </div>
-
-
-
-                <div class="company-card">
-
-                    <h3>
-                        Career Opportunities
-                    </h3>
-
-                    <p>
-                        Explore available career opportunities
-                        based on your course and department.
-                    </p>
-
-                    <button
-                        class="apply-btn"
-                        onclick="showMessage('Career opportunities will be available soon.', 'success')">
-
-                        Explore
-
-                    </button>
-
-                </div>
-
-
-            </div>
-
-            <div class="application-card drives-panel">
-                <h3>Available Placement Drives</h3>
+            <div class="application-card drives-panel" style="margin-top:0;">
+                <h3>Available Placement Drives </h3>
                 <div id="studentDrivesList" class="drive-list">
-                    <p>Click View Drives to load available opportunities.</p>
+                    <p>Loading placement drives...</p>
                 </div>
             </div>
 
@@ -2335,37 +2372,29 @@
             <div class="application-card">
 
 
-                <div class="application-list">
-
+                <div
+                    id="myApplicationsList"
+                    class="application-list">
 
                     <div class="application-row">
-
 
                         <div>
 
                             <h3>
-                                Placement Applications
+                                Loading Applications...
                             </h3>
 
                             <p>
-                                Your company applications will
-                                appear here when you apply for
-                                placement opportunities.
+                                Loading your placement applications.
                             </p>
 
                         </div>
 
-
-                        <span
-                            class="application-status">
-
-                            No Applications
-
+                        <span class="application-status">
+                            Loading
                         </span>
 
-
                     </div>
-
 
                 </div>
 
@@ -2376,7 +2405,22 @@
         </section>
 
 
-    </main>
+    
+
+        <!-- =================================================
+             OFFER LETTER
+        ================================================== -->
+
+        <section id="offerLetters" class="content-section">
+
+            <h2 class="section-title">Offer Letter</h2>
+
+            <div id="studentOfferLettersList" class="application-card">
+                <p>Loading offer letters...</p>
+            </div>
+
+        </section>
+</main>
 
 
 </div>
@@ -2402,6 +2446,152 @@ const BACKEND_URL =
 
 let currentStudent = null;
 let notifications = [];
+
+
+/* ============================================================
+   NORMALIZE STUDENT DATA
+   Supports the current backend camelCase fields and common
+   snake_case aliases without changing the database structure.
+============================================================ */
+
+function normalizeStudent(rawStudent) {
+
+    if (!rawStudent || typeof rawStudent !== "object") {
+        return {};
+    }
+
+    const source =
+        rawStudent.student &&
+        typeof rawStudent.student === "object"
+            ? rawStudent.student
+            : rawStudent.data &&
+              typeof rawStudent.data === "object" &&
+              !Array.isArray(rawStudent.data)
+                ? rawStudent.data
+                : rawStudent;
+
+    function pick() {
+        for (const key of arguments) {
+            if (
+                source[key] !== undefined &&
+                source[key] !== null &&
+                source[key] !== ""
+            ) {
+                return source[key];
+            }
+        }
+        return null;
+    }
+
+    return {
+        ...source,
+
+        id: pick("id", "student_id"),
+
+        studentId: pick(
+            "studentId",
+            "student_id_code",
+            "studentCode",
+            "student_code"
+        ),
+
+        fullName: pick(
+            "fullName",
+            "full_name",
+            "name"
+        ),
+
+        email: pick("email"),
+
+        username: pick("username"),
+
+        mobile: pick(
+            "mobile",
+            "phone",
+            "mobile_number"
+        ),
+
+        gender: pick("gender"),
+
+        dob: pick(
+            "dob",
+            "dateOfBirth",
+            "date_of_birth"
+        ),
+
+        department: pick(
+            "department",
+            "dept"
+        ),
+
+        course: pick("course"),
+
+        academicYear: pick(
+            "academicYear",
+            "academic_year"
+        ),
+
+        admissionYear: pick(
+            "admissionYear",
+            "admission_year"
+        ),
+
+        graduationYear: pick(
+            "graduationYear",
+            "graduation_year"
+        ),
+
+        tenthPercentage: pick(
+            "tenthPercentage",
+            "tenth_percentage",
+            "tenth"
+        ),
+
+        twelfthPercentage: pick(
+            "twelfthPercentage",
+            "twelfth_percentage",
+            "twelfth"
+        ),
+
+        cgpa: pick("cgpa"),
+
+        skills: pick("skills"),
+
+        address: pick("address"),
+
+        city: pick("city"),
+
+        state: pick("state"),
+
+        placementStatus: pick(
+            "placementStatus",
+            "placement_status"
+        ) || "Not Placed",
+
+        placedCompany: pick(
+            "placedCompany",
+            "placed_company"
+        ),
+
+        packageOffered: pick(
+            "packageOffered",
+            "package_offered"
+        ),
+
+        resumeUrl: pick(
+            "resumeUrl",
+            "resume_url",
+            "resume"
+        ),
+
+        profilePhoto: pick(
+            "profilePhoto",
+            "profile_photo",
+            "profile_photo_url"
+        )
+    };
+}
+
 
 /* ============================================================
    NOTIFICATIONS
@@ -2684,18 +2874,18 @@ async function loadStudent() {
         }
 
 
-        const student =
+        const responseData =
             await response.json();
 
+        const student =
+            normalizeStudent(responseData);
 
         currentStudent =
             student;
 
-
         displayStudent(
             student
         );
-
 
         loadEditForm();
         loadNotifications();
@@ -2719,6 +2909,44 @@ async function loadStudent() {
 
 }
 
+
+
+/* ============================================================
+   CROSS-DASHBOARD SYNC
+   Refresh server-owned placement information so admin/company
+   updates appear without requiring the student to log out.
+============================================================ */
+let studentSyncInProgress = false;
+
+async function refreshStudentSharedData() {
+    if (studentSyncInProgress || !currentStudent || !currentStudent.id) return;
+    studentSyncInProgress = true;
+
+    try {
+        const response = await fetch(
+            API_URL + "/students/" + encodeURIComponent(currentStudent.id),
+            { cache: "no-store" }
+        );
+        if (!response.ok) throw new Error("Unable to refresh student placement status.");
+
+        const latestStudent = normalizeStudent(await response.json());
+        currentStudent = { ...currentStudent, ...latestStudent };
+        displayStudent(currentStudent);
+
+        // Offer-letter status is also stored in the shared database.
+        await loadStudentOfferLetters();
+    } catch (error) {
+        console.warn("Student dashboard sync:", error.message);
+    } finally {
+        studentSyncInProgress = false;
+    }
+}
+
+window.addEventListener("focus", refreshStudentSharedData);
+document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) refreshStudentSharedData();
+});
+setInterval(refreshStudentSharedData, 20000);
 
 function setText(id, value) {
     const element = document.getElementById(id);
@@ -4722,8 +4950,11 @@ async function saveProfile(event) {
         }
 
 
-        currentStudent =
+        const updatedStudentData =
             await studentResponse.json();
+
+        currentStudent =
+            normalizeStudent(updatedStudentData);
 
 
         /*
@@ -4779,7 +5010,7 @@ async function saveProfile(event) {
 
                 const profileButton =
                     document.querySelector(
-                        ".menu li:nth-child(2) button"
+                        ".menu li:first-child button"
                     );
 
 
@@ -4972,6 +5203,12 @@ function showSection(
 
     }
 
+    const mainContent = document.querySelector(".main-content");
+
+    if (mainContent) {
+        mainContent.scrollTop = 0;
+    }
+
 
     if (
         sectionId ===
@@ -4982,6 +5219,76 @@ function showSection(
 
     }
 
+    if (
+        sectionId ===
+        "companies"
+    ) {
+
+        loadPlacementDrives();
+
+    }
+
+
+    if (
+        sectionId ===
+        "applications"
+    ) {
+
+        loadStudentApplications();
+
+    }
+
+}
+
+
+// Returns true when the application deadline is before today's date.
+function isApplicationDeadlineExpired(deadline) {
+
+    if (deadline === null || deadline === undefined || deadline === "") {
+        return false;
+    }
+
+    const value = String(deadline).trim();
+    let year;
+    let month;
+    let day;
+
+    // Supports MySQL/ISO dates: YYYY-MM-DD or YYYY-MM-DD HH:mm:ss
+    const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+
+    // Supports dates displayed/stored as DD/MM/YYYY
+    const indianMatch = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+
+    if (isoMatch) {
+        year = Number(isoMatch[1]);
+        month = Number(isoMatch[2]);
+        day = Number(isoMatch[3]);
+    } else if (indianMatch) {
+        day = Number(indianMatch[1]);
+        month = Number(indianMatch[2]);
+        year = Number(indianMatch[3]);
+    } else {
+        console.warn("Unrecognized application deadline format:", deadline);
+        return false;
+    }
+
+    const deadlineDate = new Date(year, month - 1, day);
+
+    // Reject invalid calendar dates instead of filtering incorrectly.
+    if (
+        deadlineDate.getFullYear() !== year ||
+        deadlineDate.getMonth() !== month - 1 ||
+        deadlineDate.getDate() !== day
+    ) {
+        console.warn("Invalid application deadline:", deadline);
+        return false;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    deadlineDate.setHours(0, 0, 0, 0);
+
+    return deadlineDate < today;
 }
 
 
@@ -4996,56 +5303,179 @@ async function loadPlacementDrives() {
     list.innerHTML = "<p>Loading placement drives...</p>";
 
     try {
-        const response = await fetch(API_URL + "/placement-drives");
+
+        const response = await fetch(
+            API_URL + "/placement-drives"
+        );
+
         const data = await response.json().catch(function() {
             return [];
         });
 
         if (!response.ok) {
-            throw new Error(data.message || "Unable to load placement drives");
+            throw new Error(
+                data.message ||
+                "Unable to load placement drives."
+            );
         }
 
-        const drives = Array.isArray(data)
+        const allDrives = Array.isArray(data)
             ? data
-            : (data.drives || []);
+            : (data.drives || data.data || []);
+
+        // Students should only see drives whose application deadline
+        // is today or in the future.
+        const drives = allDrives.filter(function(drive) {
+            const deadline =
+                drive.application_deadline ||
+                drive.applicationDeadline;
+
+            return !isApplicationDeadlineExpired(deadline);
+        });
 
         if (!drives.length) {
-            list.innerHTML = "<p>No placement drives are available right now.</p>";
+
+            list.innerHTML =
+                "<p>No placement drives are available right now.</p>";
+
             return;
         }
 
         list.innerHTML = drives.map(function(drive) {
-            const driveId = Number(drive.id);
+
+            const driveId =
+                Number(
+                    drive.drive_id ??
+                    drive.id
+                );
+
+            const description =
+                drive.description ||
+                drive.jobDescription ||
+                "No job description available.";
+
+            const driveDate =
+                drive.drive_Date ||
+                drive.driveDate;
+
+            const packageOffered =
+                drive.package_offered ??
+                drive.packageOffered ??
+                "-";
+
+            const deadline =
+                drive.application_deadline ||
+                drive.applicationDeadline;
+
+            const companyName =
+                drive.companyName ||
+                drive.company_name ||
+                "-";
+
+            const location =
+                drive.location ||
+                "-";
+
+            const eligibility =
+                drive.eligibility ||
+                "-";
+
+            const jobType =
+                drive.jobType ||
+                "-";
+
             return `
                 <article class="drive-item">
-                    <h3>${escapeHtml(drive.jobTitle || "Placement Opportunity")}</h3>
-                    <p>${escapeHtml(drive.jobDescription || "No job description available.")}</p>
+
+                    <h3>
+                        ${escapeHtml(
+                            drive.jobTitle ||
+                            "Placement Opportunity"
+                        )}
+                    </h3>
+
+                    <p>
+                        ${escapeHtml(description)}
+                    </p>
+
                     <div class="drive-meta">
-                        <span class="drive-status">${escapeHtml(drive.status || "Open")}</span>
-                        <span>📅 ${escapeHtml(formatDate(drive.driveDate))}</span>
-                        <span>💰 ${escapeHtml(drive.packageOffered || "-")}</span>
-                        <span>💼 ${escapeHtml(drive.jobType || "-")}</span>
+
+                        <span class="drive-status">
+                            Open
+                        </span>
+
+                        <span>
+                            📅 ${escapeHtml(
+                                formatDate(driveDate)
+                            )}
+                        </span>
+
+                        <span>
+                            💰 ${escapeHtml(
+                                packageOffered
+                            )}
+                        </span>
+
+                        <span>
+                            💼 ${escapeHtml(
+                                jobType
+                            )}
+                        </span>
+
                     </div>
-                    <p><strong>Company:</strong> ${escapeHtml(drive.companyName || "-")}</p>
-                    <p><strong>Location:</strong> ${escapeHtml(drive.location || "-")}</p>
-                    <p><strong>Eligibility:</strong> ${escapeHtml(drive.eligibility || "-")}</p>
-                    <p><strong>Deadline:</strong> ${escapeHtml(formatDate(drive.applicationDeadline))}</p>
+
+                    <p>
+                        <strong>Company:</strong>
+                        ${escapeHtml(companyName)}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        ${escapeHtml(location)}
+                    </p>
+
+                    <p>
+                        <strong>Eligibility:</strong>
+                        ${escapeHtml(eligibility)}
+                    </p>
+
+                    <p>
+                        <strong>Deadline:</strong>
+                        ${escapeHtml(
+                            formatDate(deadline)
+                        )}
+                    </p>
+
                     <button
                         class="drive-apply-btn"
+                        data-min-cgpa="${escapeHtml(drive.minimum_cgpa ?? drive.minimumCgpa ?? drive.minCgpa ?? "")}"
+                        data-eligibility="${escapeHtml(eligibility)}"
                         onclick="applyForDrive(${driveId}, this)">
                         Apply
                     </button>
+
                 </article>
             `;
+
         }).join("");
 
     } catch (error) {
-        list.innerHTML = `<p>${escapeHtml(error.message || "Unable to load placement drives.")}</p>`;
+
+        console.error(
+            "Placement drives loading error:",
+            error
+        );
+
+        list.innerHTML =
+            "<p>" +
+            escapeHtml(
+                error.message ||
+                "Unable to load placement drives."
+            ) +
+            "</p>";
     }
 
 }
-
-
 async function applyForDrive(driveId, button) {
 
     const studentId = currentStudent && currentStudent.id;
@@ -5055,18 +5485,128 @@ async function applyForDrive(driveId, button) {
         return;
     }
 
+    // Validate the student's profile against the drive's stated eligibility.
+    const eligibilityText = button.dataset.eligibility || "";
+    const rawMinimumCgpa = button.dataset.minCgpa;
+    const reasons = [];
+    const profileCourse = String(currentStudent.course || "").trim();
+    const profileDepartment = String(currentStudent.department || "").trim();
+    const studentCgpa = Number(currentStudent.cgpa);
+    const tenth = Number(currentStudent.tenthPercentage);
+    const twelfth = Number(currentStudent.twelfthPercentage);
+    const criteria = eligibilityText.toLowerCase();
+
+    // Minimum CGPA may be entered in the dedicated field or in Eligibility text.
+    const cgpaMatch = criteria.match(/(?:minimum\s*)?cgpa\s*(?:of\s*)?(?:>=|>|:|\+)?\s*(\d+(?:\.\d+)?)/i);
+    const minimumCgpa = rawMinimumCgpa !== "" && rawMinimumCgpa != null
+        ? Number(rawMinimumCgpa)
+        : (cgpaMatch ? Number(cgpaMatch[1]) : null);
+
+    if (minimumCgpa !== null && Number.isFinite(minimumCgpa)) {
+        if (!Number.isFinite(studentCgpa)) {
+            reasons.push("CGPA is missing in your student profile");
+        } else if (studentCgpa < minimumCgpa) {
+            reasons.push(`minimum CGPA ${minimumCgpa} required (your CGPA: ${studentCgpa})`);
+        }
+    }
+
+    // Check course/degree when the eligibility text explicitly lists recognised courses.
+    const courseAliases = [
+        ["b.tech", "btech", "bachelor of technology"],
+        ["b.e", "be", "bachelor of engineering"],
+        ["bca", "bachelor of computer applications"],
+        ["b.sc", "bsc", "bachelor of science"],
+        ["mca", "master of computer applications"],
+        ["m.sc", "msc", "master of science"],
+        ["m.tech", "mtech", "master of technology"],
+        ["mba", "master of business administration"],
+        ["bba", "bachelor of business administration"],
+        ["b.com", "bcom", "bachelor of commerce"],
+        ["m.com", "mcom", "master of commerce"]
+    ];
+    const listedCourses = [];
+    courseAliases.forEach(function(aliases) {
+        if (aliases.some(alias => new RegExp("(^|[^a-z])" + alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)", "i").test(criteria))) {
+            listedCourses.push(aliases);
+        }
+    });
+    if (listedCourses.length) {
+        const studentCourseText = (profileCourse + " " + profileDepartment).toLowerCase();
+        const courseMatches = listedCourses.some(aliases => aliases.some(alias => {
+            const shortAlias = alias.toLowerCase();
+            return studentCourseText.includes(shortAlias) ||
+                (shortAlias === "b.tech" && studentCourseText.includes("btech")) ||
+                (shortAlias === "b.sc" && studentCourseText.includes("bsc")) ||
+                (shortAlias === "m.sc" && studentCourseText.includes("msc")) ||
+                (shortAlias === "m.tech" && studentCourseText.includes("mtech")) ||
+                (shortAlias === "b.com" && studentCourseText.includes("bcom")) ||
+                (shortAlias === "m.com" && studentCourseText.includes("mcom")) ||
+                (shortAlias === "b.e" && /\bbe\b/.test(studentCourseText));
+        }));
+        if (!courseMatches) {
+            reasons.push("your course/degree does not match the eligible courses listed");
+        }
+    }
+
+    // Check explicit 10th/12th percentage requirements when provided.
+    const tenthMatch = criteria.match(/(?:10th|ssc|class\s*10)\D{0,20}(\d+(?:\.\d+)?)\s*%/i);
+    if (tenthMatch) {
+        const required = Number(tenthMatch[1]);
+        if (!Number.isFinite(tenth)) reasons.push("10th percentage is missing in your profile");
+        else if (tenth < required) reasons.push(`minimum 10th percentage ${required}% required (yours: ${tenth}%)`);
+    }
+    const twelfthMatch = criteria.match(/(?:12th|hsc|class\s*12)\D{0,20}(\d+(?:\.\d+)?)\s*%/i);
+    if (twelfthMatch) {
+        const required = Number(twelfthMatch[1]);
+        if (!Number.isFinite(twelfth)) reasons.push("12th percentage is missing in your profile");
+        else if (twelfth < required) reasons.push(`minimum 12th percentage ${required}% required (yours: ${twelfth}%)`);
+    }
+
+    if (reasons.length) {
+        showMessage("You are not eligible for this drive: " + reasons.join("; ") + ".", "error");
+        return;
+    }
+
     button.disabled = true;
-    button.textContent = "Applying...";
+    button.textContent = "Checking...";
 
     try {
+        // Check existing applications first to avoid sending a duplicate request.
+        const existingResponse = await fetch(
+            API_URL + "/students/" + encodeURIComponent(studentId) + "/applications",
+            { cache: "no-store" }
+        );
+
+        if (existingResponse.ok) {
+            const existingData = await existingResponse.json().catch(function() { return []; });
+            const existingApplications = Array.isArray(existingData)
+                ? existingData
+                : (existingData.applications || existingData.data || []);
+
+            const alreadyApplied = existingApplications.some(function(app) {
+                const appliedDriveId = app.drive_id ?? app.driveId ?? app.placement_drive_id ?? app.placementDriveId;
+                return Number(appliedDriveId) === Number(driveId);
+            });
+
+            if (alreadyApplied) {
+                button.textContent = "Applied";
+                button.disabled = true;
+                showMessage("You have already applied for this drive.", "error");
+                loadStudentApplications();
+                return;
+            }
+        }
+
+        button.textContent = "Applying...";
+
         const response = await fetch(API_URL + "/applications", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                studentId: studentId,
-                driveId: driveId
+                student_id: Number(studentId),
+                drive_id: Number(driveId)
             })
         });
 
@@ -5074,18 +5614,227 @@ async function applyForDrive(driveId, button) {
             return {};
         });
 
-        if (!response.ok) {
-            throw new Error(data.message || "Unable to submit application.");
+        if (!response.ok || data.error) {
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Unable to submit application."
+            );
         }
 
         button.textContent = "Applied";
         button.disabled = true;
-        showMessage(data.message || "Application submitted successfully.");
+        showMessage(
+            data.message ||
+            "Application submitted successfully."
+        );
+
+        loadStudentApplications();
 
     } catch (error) {
+        const message = String(error.message || "");
+        if (/already applied|duplicate application|application already exists/i.test(message)) {
+            button.textContent = "Applied";
+            button.disabled = true;
+            showMessage("You have already applied for this drive.", "error");
+            loadStudentApplications();
+            return;
+        }
         button.disabled = false;
         button.textContent = "Apply";
         showMessage(error.message || "Unable to submit application.", "error");
+    }
+
+}
+
+
+/* ============================================================
+   LOAD STUDENT APPLICATIONS
+============================================================ */
+
+async function loadStudentApplications() {
+
+    const list =
+        document.getElementById("myApplicationsList");
+
+    if (!list) {
+        return;
+    }
+
+    const studentId =
+        currentStudent && currentStudent.id;
+
+    if (!studentId || isNaN(Number(studentId))) {
+
+        list.innerHTML = `
+            <div class="application-row">
+                <div>
+                    <h3>Login Required</h3>
+                    <p>Please login again to view your applications.</p>
+                </div>
+                <span class="application-status">
+                    Login Required
+                </span>
+            </div>
+        `;
+
+        return;
+    }
+
+    list.innerHTML = `
+        <div class="application-row">
+            <div>
+                <h3>Loading Applications...</h3>
+                <p>Please wait while your applications are loaded.</p>
+            </div>
+            <span class="application-status">Loading</span>
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch(
+            API_URL +
+            "/students/" +
+            Number(studentId) +
+            "/applications"
+        );
+
+        const data = await response.json().catch(function() {
+            return [];
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Unable to load applications."
+            );
+        }
+
+        const applications = Array.isArray(data)
+            ? data
+            : (data.applications || data.data || []);
+
+        if (!applications.length) {
+
+            list.innerHTML = `
+                <div class="application-row">
+                    <div>
+                        <h3>No Applications</h3>
+                        <p>
+                            Your company applications will appear here
+                            when you apply for placement opportunities.
+                        </p>
+                    </div>
+                    <span class="application-status">
+                        No Applications
+                    </span>
+                </div>
+            `;
+
+            return;
+        }
+
+        list.innerHTML = applications.map(function(app) {
+
+            const companyName =
+                app.companyName ||
+                app.company_name ||
+                "Company";
+
+            const jobTitle =
+                app.jobTitle ||
+                app.job_title ||
+                "N/A";
+
+            const jobType =
+                app.jobType ||
+                app.job_type ||
+                "N/A";
+
+            const packageOffered =
+                app.package_offered ||
+                app.packageOffered ||
+                "N/A";
+
+            const location =
+                app.location ||
+                "N/A";
+
+            const deadline =
+                app.application_deadline ||
+                app.applicationDeadline ||
+                "N/A";
+
+            return `
+                <div class="application-row">
+
+                    <div>
+
+                        <h3>
+                            ${escapeHtml(companyName)}
+                        </h3>
+
+                        <p>
+                            <strong>Job:</strong>
+                            ${escapeHtml(jobTitle)}
+                        </p>
+
+                        <p>
+                            <strong>Job Type:</strong>
+                            ${escapeHtml(jobType)}
+                        </p>
+
+                        <p>
+                            <strong>Package:</strong>
+                            ${escapeHtml(packageOffered)}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            ${escapeHtml(location)}
+                        </p>
+
+                        <p>
+                            <strong>Deadline:</strong>
+                            ${escapeHtml(deadline)}
+                        </p>
+
+                    </div>
+
+                    <span class="application-status">
+                        Applied
+                    </span>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error(
+            "Applications loading error:",
+            error
+        );
+
+        list.innerHTML = `
+            <div class="application-row">
+                <div>
+                    <h3>Unable to Load Applications</h3>
+                    <p>
+                        ${escapeHtml(
+                            error.message ||
+                            "Please try again later."
+                        )}
+                    </p>
+                </div>
+                <span class="application-status">
+                    Error
+                </span>
+            </div>
+        `;
     }
 
 }
@@ -5128,6 +5877,95 @@ function searchHomeOpportunities() {
     });
 }
 
+
+/* ============================================================
+   OFFER LETTERS
+============================================================ */
+
+async function loadStudentOfferLetters(){
+    const list = document.getElementById("studentOfferLettersList");
+    if (!list) return;
+
+    if (!currentStudent || !currentStudent.id) {
+        list.innerHTML = '<p>Please log in again to view your offer letters.</p>';
+        return;
+    }
+
+    list.innerHTML = '<p>Loading offer letters...</p>';
+    try {
+        const response = await fetch(API_URL + "/offer-letters/student/" + encodeURIComponent(currentStudent.id));
+        const data = await response.json().catch(() => []);
+        if (!response.ok) throw new Error(data.message || "Unable to load offer letters.");
+
+        // Only display letters issued to the currently logged-in student.
+        const letters = (Array.isArray(data) ? data : []).filter(letter =>
+            Number(letter.student_id ?? letter.studentDbId ?? letter.student_db_id) === Number(currentStudent.id)
+        );
+
+        if (!letters.length) {
+            list.innerHTML = '<div class="application-row"><div><h3>No Offer Letter Yet</h3><p>Your offer letter will appear here automatically as soon as the company selects you.</p></div><span class="application-status">Not Available</span></div>';
+            return;
+        }
+
+        list.innerHTML = letters.map(letter => {
+            const driveId = Number(letter.drive_id ?? letter.driveId);
+            const company = letter.companyName || letter.company_name || "Company";
+            const job = letter.jobTitle || letter.job_title || "N/A";
+            const packageValue = letter.package_offered ?? letter.packageOffered ?? "N/A";
+            const location = letter.location || "Not specified";
+            const offerDate = letter.Offer_date || letter.offer_date || letter.offerDate;
+            if (!Number.isInteger(driveId) || driveId <= 0) return "";
+
+            return `<div class="application-row">
+                <div>
+                    <h3>${escapeHtml(company)}</h3>
+                    <p><strong>Job:</strong> ${escapeHtml(job)}<br>
+                    <strong>Package:</strong> ${escapeHtml(packageValue)}<br>
+                    <strong>Location:</strong> ${escapeHtml(location)}<br>
+                    <strong>Offer Date:</strong> ${escapeHtml(formatDate(offerDate))}<br>
+                    <strong>Issued by:</strong> ${escapeHtml(company)}</p>
+                </div>
+                <button class="primary-btn" type="button" onclick="downloadStudentOfferLetter(${Number(currentStudent.id)}, ${driveId})">⬇ Download Company Offer Letter (PDF)</button>
+            </div>`;
+        }).join("");
+    } catch (error) {
+        console.error("Student offer letters error:", error);
+        list.innerHTML = `<p style="color:#c62828;">${escapeHtml(error.message || "Unable to load offer letters.")}</p>`;
+    }
+}
+
+async function downloadStudentOfferLetter(studentId, driveId) {
+    const student = Number(studentId);
+    const drive = Number(driveId);
+    if (!Number.isInteger(student) || student <= 0 || !Number.isInteger(drive) || drive <= 0) {
+        alert("Student ID or placement drive ID is missing. Please log in again.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/offer-letters/${encodeURIComponent(student)}/${encodeURIComponent(drive)}/pdf`);
+        const contentType = (response.headers.get("content-type") || "").toLowerCase();
+        if (!response.ok || !contentType.includes("application/pdf")) {
+            const message = await response.text().catch(() => "");
+            throw new Error(message || `Unable to download offer letter (HTTP ${response.status}).`);
+        }
+
+        const blob = await response.blob();
+        if (!blob.size) throw new Error("The server returned an empty PDF.");
+
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = objectUrl;
+        anchor.download = `company-offer-letter-student-${student}-drive-${drive}.pdf`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (error) {
+        console.error("Offer letter PDF download failed:", error);
+        alert("Could not download the company offer letter. " + (error.message || "Check that the backend is running on port 5000."));
+    }
+}
 
 /* ============================================================
    LOGOUT
@@ -5225,10 +6063,42 @@ document
 
 
 /* ============================================================
-   START DASHBOARD
+   START DASHBOARD - ALWAYS OPEN MY PROFILE FIRST
 ============================================================ */
+function openStudentProfileFirst() {
+    // Remove any previously active section, including a stale Companies view.
+    document.querySelectorAll(".content-section").forEach(function (section) {
+        section.classList.remove("active");
+    });
 
-loadStudent();
+    // The profile section is the default landing page after student login.
+    const profileSection = document.getElementById("profile");
+    if (profileSection) profileSection.classList.add("active");
+
+    document.querySelectorAll(".menu button").forEach(function (button) {
+        button.classList.remove("active");
+    });
+
+    const profileButton = document.querySelector(
+        '.menu button[onclick*="showSection(\'profile\'"]'
+    );
+    if (profileButton) profileButton.classList.add("active");
+
+    const mainContent = document.querySelector(".main-content");
+    if (mainContent) mainContent.scrollTop = 0;
+}
+
+document.addEventListener("DOMContentLoaded", openStudentProfileFirst);
+window.addEventListener("pageshow", openStudentProfileFirst);
+
+// Load student data without changing the selected dashboard section.
+loadStudent().then(function () {
+    loadStudentOfferLetters();
+    openStudentProfileFirst();
+}).catch(function (error) {
+    console.error("Student dashboard loading error:", error);
+    openStudentProfileFirst();
+});
 
 </script>
 

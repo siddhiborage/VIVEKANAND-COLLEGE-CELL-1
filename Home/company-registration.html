@@ -878,6 +878,7 @@
 
                     <button
                         type="submit"
+                        id="companySubmitButton"
                         class="submit-btn">
 
                         Create Company Account
@@ -1128,30 +1129,39 @@
 
             /* ================= COMPANY DATA ================= */
 
+            const location = [address, city, state]
+                .filter(Boolean)
+                .join(", ");
+
             const companyData = {
                 companyName: companyName,
                 email: companyEmail,
                 phone: mobile,
                 website: website,
-                industry: industry || companyType,
-                location: [address, city, state]
-                    .filter(Boolean)
-                    .join(", "),
-                description: hrName
-                    ? "HR / Contact: " + hrName
-                    : "",
+                type: companyType,
+                industry: industry,
+                location: location,
+                hrName: hrName,
+                hrEmail: companyEmail,
                 username: username,
                 password: password
             };
 
+            // Do not print the password or the complete registration payload.
+            console.log("Company registration started:", {
+                companyName: companyName,
+                username: username
+            });
 
-            console.log(
-                "Company Registration Data:",
-                companyData
-            );
-
+            const submitButton = document.getElementById("companySubmitButton");
+            const originalButtonText = submitButton ? submitButton.innerText : "Create Company Account";
 
             try {
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerText = "Registering...";
+                }
+
                 const response = await fetch(
                     "http://localhost:5000/api/auth/company-register",
                     {
@@ -1163,28 +1173,60 @@
                     }
                 );
 
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
+                const responseText = await response.text();
+                let data = {};
+                try {
+                    data = responseText ? JSON.parse(responseText) : {};
+                } catch (parseError) {
                     throw new Error(
-                        data.message || "Company registration failed."
+                        `The server returned an unreadable response (HTTP ${response.status}). Check the backend terminal.`
+                    );
+                }
+
+                // Show the actual API result. The backend may return status:error with HTTP 200.
+                console.log("Company registration API result:", {
+                    httpStatus: response.status,
+                    status: data.status,
+                    message: data.message,
+                    companyId: data.company_id || data.companyId || data.id
+                });
+
+                const apiStatus = String(data.status || "").toLowerCase();
+                if (!response.ok || apiStatus === "error" || data.success === false) {
+                    throw new Error(
+                        data.message || `Company registration failed (HTTP ${response.status}).`
+                    );
+                }
+
+                if (apiStatus !== "success") {
+                    throw new Error(
+                        data.message || "The server did not confirm company registration."
                     );
                 }
 
                 successMessage.innerText =
-                    data.message || "Company registration successful!";
+                    (data.message || "Company and HR account registered successfully!") +
+                    " Registration is complete. Please use the 'Login Here' link below to sign in.";
                 successMessage.style.display = "block";
                 form.reset();
 
-                setTimeout(function() {
-                    window.location.href = "login.html";
-                }, 1000);
+                // Stay on this page so a registration error cannot be confused
+                // with a successful redirect. The user can click Login Here.
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.innerText = originalButtonText;
+                }
 
             } catch (error) {
                 console.error("Company registration error:", error);
                 errorMessage.innerText =
                     error.message || "Unable to register company.";
                 errorMessage.style.display = "block";
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.innerText = originalButtonText;
+                }
             }
 
         }

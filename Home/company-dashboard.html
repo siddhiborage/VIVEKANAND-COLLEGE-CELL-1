@@ -206,13 +206,18 @@ body{
 
 .stats-grid{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:20px;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:24px;
+    width:100%;
+    max-width:100%;
     margin-bottom:30px;
 }
 
 .stat-card{
     background:white;
+    width:100%;
+    min-width:0;
+    min-height:185px;
     padding:24px;
     border-radius:15px;
     box-shadow:0 5px 25px rgba(0,0,0,.07);
@@ -222,6 +227,9 @@ body{
 .stat-card:hover{
     transform:translateY(-4px);
 }
+
+.dashboard-link-card{cursor:pointer;}
+.dashboard-link-card:focus{outline:3px solid #1455a0;outline-offset:3px;}
 
 .stat-icon{
     font-size:30px;
@@ -461,31 +469,80 @@ body{
 }
 
 .applicants-table-wrap{
+    width:100%;
+    max-width:100%;
     background:white;
     border-radius:15px;
     box-shadow:0 5px 25px rgba(0,0,0,.07);
-    overflow:auto;
+    overflow:hidden;
 }
 
+/* Match the larger, spacious table design used in the Admin Dashboard. */
 .applicants-table{
     width:100%;
-    min-width:1250px;
+    min-width:0;
+    table-layout:fixed;
     border-collapse:collapse;
 }
 
 .applicants-table th,
 .applicants-table td{
-    padding:12px 14px;
+    padding:14px 12px;
     border-bottom:1px solid #e7ebf1;
     text-align:left;
-    vertical-align:top;
+    vertical-align:middle;
     font-size:13px;
+    line-height:1.45;
+    overflow-wrap:anywhere;
 }
 
 .applicants-table th{
     background:#0b1f3a;
     color:white;
-    white-space:nowrap;
+    font-size:13px;
+    font-weight:700;
+    white-space:normal;
+    padding-top:15px;
+    padding-bottom:15px;
+}
+
+.applicants-table tbody tr:last-child td{
+    border-bottom:0;
+}
+
+.applicants-table tbody tr:hover{
+    background:#f7f9fc;
+}
+
+@media (max-width: 1100px){
+    .applicants-table th,
+    .applicants-table td{
+        padding:11px 8px;
+        font-size:12px;
+    }
+}
+
+
+/* Prevent horizontal scrollbars below any dashboard table. */
+.applicants-table-wrap,
+.table-wrap,
+.table-responsive {
+    width:100%;
+    max-width:100%;
+    overflow-x:hidden !important;
+}
+
+.applicants-table,
+.main-content table {
+    width:100%;
+    max-width:100%;
+    table-layout:fixed;
+}
+
+.main-content th,
+.main-content td {
+    overflow-wrap:anywhere;
+    word-break:normal;
 }
 
 .applicants-table td strong{
@@ -498,6 +555,16 @@ body{
     border-radius:14px;
     background:#fff3cd;
     color:#856404;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.status-badge{
+    display:inline-block;
+    padding:6px 11px;
+    border-radius:15px;
+    background:#eef4fb;
+    color:#1455a0;
     font-weight:bold;
     white-space:nowrap;
 }
@@ -705,6 +772,14 @@ body{
     }
 }
 
+
+.applicant-action-btn{border:0;border-radius:7px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;transition:.2s}
+.applicant-action-btn:disabled{opacity:.55;cursor:wait}
+.shortlist-btn{background:#1455a0}
+.select-status-btn{background:#16723b}
+.reject-status-btn{background:#c62828}
+.applicant-action-btn:hover{filter:brightness(.9)}
+
 </style>
 
 </head>
@@ -760,8 +835,7 @@ body{
     <ul class="menu">
 
         <li>
-            <button class="active"
-                    onclick="showSection('dashboard',this)">
+            <button class="active" onclick="showSection('dashboard',this)">
                 📊 Dashboard
             </button>
         </li>
@@ -780,19 +854,43 @@ body{
 
         <li>
             <button onclick="showSection('drives',this)">
-                📢 Placement Drives
+                📢 Placement Drive
             </button>
         </li>
 
         <li>
             <button onclick="showSection('applicants',this)">
-                👨‍🎓 Applicants
+                👨‍🎓 Student Applications
+            </button>
+        </li>
+
+        <li>
+            <button onclick="showSection('placementRounds',this)">
+                🔄 Placement Round
+            </button>
+        </li>
+
+        <li>
+            <button onclick="showSection('updateResult',this)">
+                📊 Student Result
+            </button>
+        </li>
+
+        <li>
+            <button onclick="showSection('viewResults',this)">
+                📋 View Student Results
             </button>
         </li>
 
         <li>
             <button onclick="showSection('placementStatus',this)">
-                💼 Placement Status
+                🎯 Student Selection
+            </button>
+        </li>
+
+        <li>
+            <button onclick="showSection('offerLetters',this)">
+                📄 Offer Letter
             </button>
         </li>
 
@@ -829,7 +927,7 @@ body{
 
     <div class="stats-grid">
 
-        <div class="stat-card">
+        <div class="stat-card dashboard-link-card" role="button" tabindex="0" onclick="navigateDashboardCard('drives')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateDashboardCard('drives')}" title="View placement drives">
 
             <div class="stat-icon">
                 📢
@@ -846,7 +944,7 @@ body{
         </div>
 
 
-        <div class="stat-card">
+        <div class="stat-card dashboard-link-card" role="button" tabindex="0" onclick="navigateDashboardCard('applicants')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateDashboardCard('applicants')}" title="View student applications">
 
             <div class="stat-icon">
                 👨‍🎓
@@ -863,24 +961,7 @@ body{
         </div>
 
 
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                ⭐
-            </div>
-
-            <h3 id="shortlistedCount">
-                0
-            </h3>
-
-            <p>
-                Shortlisted Students
-            </p>
-
-        </div>
-
-
-        <div class="stat-card">
+        <div class="stat-card dashboard-link-card" role="button" tabindex="0" onclick="navigateDashboardCard('placementStatus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateDashboardCard('placementStatus')}" title="View selected students">
 
             <div class="stat-icon">
                 💼
@@ -1309,6 +1390,112 @@ body{
 
     </div>
 
+
+
+
+
+</section>
+
+
+<!-- =====================================================
+     PLACEMENT ROUNDS
+===================================================== -->
+
+<section id="placementRounds" class="content-section">
+
+    <div>
+        <h2 class="section-title">Placement Rounds</h2>
+        <p class="section-subtitle">Create recruitment stages for an entire placement drive. Student results are managed separately.</p>
+    </div>
+
+
+    <div class="card">
+
+        <h3 style="color:#0b1f3a;margin-bottom:18px;">
+            Create a Placement Round
+        </h3>
+
+        <div id="roundMessage"
+             class="message">
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Select Placement Drive</label>
+
+                <select id="roundDriveSelect"
+                        onchange="loadRoundApplications()">
+
+                    <option value="">
+                        Select placement drive
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="form-group full">
+                <label>Round Name</label>
+
+                <input
+                    type="text"
+                    id="roundNameInput"
+                    placeholder="Example: Technical Interview"
+                    maxlength="100">
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button
+                type="button"
+                class="primary-btn"
+                onclick="createPlacementRound()">
+
+                ➕ Create Placement Round
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h3 style="color:#0b1f3a;margin-bottom:15px;">
+            Existing Placement Rounds
+        </h3>
+
+        <div class="applicants-table-wrap">
+
+            <table class="applicants-table">
+
+                <thead>
+                    <tr>
+                        <th>Round Name</th>
+                        <th>Stage</th>
+                        <th>Drive</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="placementRoundsTable">
+
+                    <tr>
+                        <td colspan="4">
+                            Select a placement drive to view rounds.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
 </section>
 
 
@@ -1319,138 +1506,118 @@ body{
 <section id="applicants"
          class="content-section">
 
-
     <h2 class="section-title">
         Student Applicants
     </h2>
-
 
     <p class="section-subtitle">
         Review students who applied to your placement opportunities.
     </p>
 
-
     <div id="applicantsContainer">
 
-        Loading student applications...
+        <div class="loading">
+            Loading student applications...
+        </div>
 
     </div>
 
+</section>
+
+
+
+
+
+
+
+<!-- =====================================================
+     UPDATE STUDENT RESULT
+===================================================== -->
+
+<section id="updateResult" class="content-section">
+    <h2 class="section-title">Update Student Results</h2>
+    <p class="section-subtitle">Enter marks for active applicants. Round 1 includes all non-rejected applicants; later rounds include only students who passed the previous round. Final selection happens after all rounds are passed.</p>
+
+    <div class="card">
+        <div id="resultMessage" class="message"></div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="resultDriveSelect">Select Placement Drive</label>
+                <select id="resultDriveSelect" onchange="loadResultRoundsAndStudents()">
+                    <option value="">Select placement drive</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="resultRoundSelect">Select Placement Round</label>
+                <select id="resultRoundSelect" onchange="loadResultStudentsForRound()">
+                    <option value="">Select placement round</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="resultPassingMarks">Passing Marks (out of 100)</label>
+                <input type="number" id="resultPassingMarks" min="0" max="100" step="1" placeholder="Enter passing marks" oninput="refreshResultPreviews()">
+            </div>
+        </div>
+        <div id="resultStudentsContainer" style="margin-top:20px">
+            <div class="empty-state"><p>Select a placement drive and round to view selected students.</p></div>
+        </div>
+        <div class="form-actions" style="margin-top:20px">
+            <button type="button" class="primary-btn" id="saveAllResultsBtn" onclick="saveAllStudentResults()">💾 Save All Results</button>
+        </div>
+    </div>
 </section>
 
 
 <!-- =====================================================
-     PLACEMENT STATUS
+     VIEW STUDENT RESULTS
 ===================================================== -->
-
-<section id="placementStatus"
-         class="content-section">
-
-
-    <h2 class="section-title">
-        Placement Status
-    </h2>
-
-
-    <p class="section-subtitle">
-        View the placement and hiring status of students through your recruitment drives.
-    </p>
-
-
-    <div class="placement-grid">
-
-
-        <div class="placement-box">
-
-            <div class="number"
-                 id="placementApplicants">
-
-                0
-
-            </div>
-
-            <p>
-                Total Applicants
-            </p>
-
-        </div>
-
-
-        <div class="placement-box">
-
-            <div class="number"
-                 id="placementShortlisted">
-
-                0
-
-            </div>
-
-            <p>
-                Shortlisted
-            </p>
-
-        </div>
-
-
-        <div class="placement-box">
-
-            <div class="number"
-                 id="placementSelected">
-
-                0
-
-            </div>
-
-            <p>
-                Selected
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <br>
-
-
+<section id="viewResults" class="content-section">
+    <h2 class="section-title">View Student Results</h2>
+    <p class="section-subtitle">Results and eligibility are recalculated from the current passing marks and round sequence. The table refreshes automatically while this page is open.</p>
     <div class="card">
-
-        <h3 style="color:#0b1f3a;margin-bottom:15px;">
-
-            Selected Students
-
-        </h3>
-
-
-        <div id="selectedStudents">
-
-            <div class="empty-state">
-
-                <div class="icon">
-                    💼
-                </div>
-
-                <h3>
-                    No students selected yet
-                </h3>
-
-                <p>
-                    Selected students will appear here
-                    once applicant APIs are available.
-                </p>
-
+        <div id="viewResultsMessage" class="message"></div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="viewResultsDrive">Placement Drive</label>
+                <select id="viewResultsDrive" onchange="loadSavedStudentResults(true)">
+                    <option value="">All placement drives</option>
+                </select>
             </div>
-
+            <div class="form-group">
+                <label for="viewResultsRound">Placement Round</label>
+                <select id="viewResultsRound" onchange="renderSavedStudentResults()">
+                    <option value="">All placement rounds</option>
+                </select>
+            </div>
         </div>
-
+        <div id="savedResultsContainer" style="margin-top:20px">
+            <div class="empty-state"><p>Loading saved results...</p></div>
+        </div>
+        <div class="form-actions" style="margin-top:16px">
+            <button type="button" class="primary-btn" onclick="loadSavedStudentResults()">↻ Refresh Results</button>
+        </div>
     </div>
-
 </section>
 
 
-</main>
+<!-- =====================================================
+     STUDENT SELECTION
+===================================================== -->
 
-</div>
+<section id="placementStatus" class="content-section">
+    <h2 class="section-title">Student Selection</h2>
+    <p class="section-subtitle">Select students for a placement drive and generate their offer letters.</p>
+
+    <div class="card">
+        <div id="placementStatusContainer">
+            <div class="empty-state">
+                <div class="icon">🎯</div>
+                <h3>No student applications available</h3>
+                <p>Student applications will appear here.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
 
 <!-- =====================================================
@@ -1683,6 +1850,24 @@ body{
 </div>
 
 
+
+
+<!-- =====================================================
+     OFFER LETTERS
+===================================================== -->
+
+<section id="offerLetters" class="content-section">
+
+    <h2 class="section-title">Offer Letters</h2>
+
+    <p class="section-subtitle">Offer letters are generated automatically when you select a student.</p>
+
+    <div id="offerLettersContainer">
+        <div class="loading">Loading selected students...</div>
+    </div>
+
+</section>
+
 <script>
 
 
@@ -1696,7 +1881,53 @@ let companyData = null;
 
 let drives = [];
 
+let companyApplications = [];
+
 let editingDriveId = null;
+
+/* =====================================================
+   SHARED UI HELPERS
+===================================================== */
+function escapeHtml(value){
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function formatDate(value){
+    if(!value) return "-";
+    const date = new Date(value);
+    if(Number.isNaN(date.getTime())) return escapeHtml(value);
+    return escapeHtml(date.toLocaleDateString("en-IN"));
+}
+
+function showMessage(element, message, type = "info"){
+    if(!element){
+        console.warn("Message container was not found:", message);
+        return;
+    }
+    element.className = `message ${type}`;
+    element.textContent = String(message ?? "");
+    element.style.display = "block";
+}
+
+function openEditProfile(){
+    const section = document.getElementById("editProfile");
+    if(!section){
+        console.error("Edit Profile section was not found.");
+        return;
+    }
+    const button = Array.from(document.querySelectorAll(".menu button"))
+        .find(btn => btn.textContent.toLowerCase().includes("edit profile")) || null;
+    showSection("editProfile", button);
+    // Fetch the latest saved company details before populating the form.
+    loadCompanyProfile().finally(() => {
+        section.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+}
 
 
 /* =====================================================
@@ -1707,44 +1938,45 @@ function loadCompanyUser(){
 
     const possibleKeys = [
         "companyUser",
-        "user"
+        "user",
+        "hrUser"
     ];
-
 
     for(const key of possibleKeys){
 
         const saved =
             localStorage.getItem(key);
 
-
         if(!saved){
-
             continue;
-
         }
-
 
         try{
 
             const parsed =
                 JSON.parse(saved);
 
+            if(!parsed){
+                continue;
+            }
 
-            if(
-                parsed &&
-                (
-                    parsed.role === "company" ||
-                    parsed.companyId ||
-                    parsed.company_id ||
-                    parsed.companyName
-                )
-            ){
+            const companyId =
+                parsed.company_id ||
+                parsed.companyId ||
+                (parsed.company && (parsed.company.company_id || parsed.company.companyId)) ||
+                (parsed.user && (parsed.user.company_id || parsed.user.companyId));
 
-                companyUser =
-                    parsed;
+            if(companyId){
+
+                companyUser = {
+                    ...parsed,
+                    company_id: companyId,
+                    companyId: companyId,
+                    id: companyId,
+                    role: "company"
+                };
 
                 break;
-
             }
 
         }
@@ -1756,36 +1988,23 @@ function loadCompanyUser(){
             );
 
         }
-
     }
-
 
     if(!companyUser){
 
         const companyId =
-            localStorage.getItem(
-                "companyId"
-            );
-
+            localStorage.getItem("companyId");
 
         if(companyId){
 
             companyUser = {
-
-                id:companyId,
-
-                companyId:companyId,
-
-                company_id:companyId,
-
-                role:"company"
-
+                id: companyId,
+                companyId: companyId,
+                company_id: companyId,
+                role: "company"
             };
-
         }
-
     }
-
 
     if(!companyUser){
 
@@ -1793,18 +2012,13 @@ function loadCompanyUser(){
             "Company login information not found. Please login again."
         );
 
-
         window.location.href =
             "login.html";
 
-
         return false;
-
     }
 
-
     return true;
-
 }
 
 
@@ -1813,14 +2027,19 @@ function loadCompanyUser(){
 ===================================================== */
 
 function getCompanyId(){
-
-    return (
-        companyUser.company_id ||
-        companyUser.companyId ||
-        companyUser.id ||
-        ""
-    );
-
+    const candidates = [
+        companyUser?.company_id, companyUser?.companyId, companyUser?.id,
+        companyUser?.company?.company_id, companyUser?.company?.companyId,
+        companyUser?.user?.company_id, companyUser?.user?.companyId,
+        localStorage.getItem("companyId")
+    ];
+    for (const value of candidates) {
+        if (value !== null && value !== undefined && String(value).trim() !== "" &&
+            Number.isInteger(Number(value)) && Number(value) > 0) {
+            return Number(value);
+        }
+    }
+    return null;
 }
 
 
@@ -1923,8 +2142,20 @@ async function loadCompanyProfile(){
 
         companyData =
             data.company ||
+            data.data?.company ||
+            data.data ||
             data;
 
+        // Keep the industry value from the API response, including common
+        // alternate JSON key casing used by different backend serializers.
+        if (companyData && !companyData.industry) {
+            companyData.industry =
+                companyData.Industry ??
+                companyData.industryName ??
+                companyData.industry_name ??
+                companyData.companyIndustry ??
+                "";
+        }
 
         displayCompanyProfile(
             companyData
@@ -1975,6 +2206,16 @@ function displayCompanyProfile(company){
         company.email ||
         "";
 
+    const industry =
+        company.industry ||
+        company.Industry ||
+        company.industryName ||
+        company.industry_name ||
+        company.companyIndustry ||
+        "";
+
+    company.industry = industry;
+
 
     document.getElementById(
         "profileCompanyId"
@@ -2021,14 +2262,14 @@ function displayCompanyProfile(company){
     document.getElementById(
         "profileIndustry"
     ).textContent =
-        company.industry ||
+        industry ||
         "Industry";
 
 
     document.getElementById(
         "profileIndustryDetails"
     ).textContent =
-        company.industry ||
+        industry ||
         "-";
 
 
@@ -2064,7 +2305,7 @@ function displayCompanyProfile(company){
     document.getElementById(
         "editIndustry"
     ).value =
-        company.industry ||
+        industry ||
         "";
 
 
@@ -2427,20 +2668,30 @@ async function loadDrives(){
    RENDER PLACEMENT DRIVES
 ===================================================== */
 
-function renderDrives(){
-
-    const totalDrives =
-        document.getElementById(
-            "totalDrives"
-        );
-
-
-    if(totalDrives){
-
-        totalDrives.textContent =
-            drives.length;
-
+function isDriveDateUpcoming(value){
+    if(!value) return true;
+    const raw = String(value).trim();
+    let year, month, day;
+    let match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(match){ year=Number(match[1]); month=Number(match[2]); day=Number(match[3]); }
+    else {
+        match = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if(!match) return true;
+        day=Number(match[1]); month=Number(match[2]); year=Number(match[3]);
     }
+    const driveDay = new Date(year, month-1, day);
+    if(Number.isNaN(driveDay.getTime())) return true;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    driveDay.setHours(0,0,0,0);
+    return driveDay >= today;
+}
+
+function renderDrives(){
+    // Expired drives remain in the database but are hidden from company dashboard lists and counts.
+    const visibleDrives = (drives || []).filter(drive => isDriveDateUpcoming(drive.drive_Date ?? drive.driveDate ?? drive.drive_date));
+    const totalDrives = document.getElementById("totalDrives");
+    if(totalDrives) totalDrives.textContent = visibleDrives.length;
 
 
     const container =
@@ -2455,7 +2706,7 @@ function renderDrives(){
         );
 
 
-    if(!drives.length){
+    if(!visibleDrives.length){
 
         container.innerHTML = `
 
@@ -2506,13 +2757,13 @@ function renderDrives(){
 
 
     container.innerHTML =
-        drives
+        visibleDrives
             .map(createDriveCard)
             .join("");
 
 
     dashboardContainer.innerHTML =
-        drives
+        visibleDrives
             .slice(0,3)
             .map(createDriveCard)
             .join("");
@@ -2608,16 +2859,6 @@ function createDriveCard(drive){
 
                 <span class="badge active">
                     Open
-                </span>
-
-
-                <span class="badge">
-
-                    📅
-                    ${formatDate(
-                        driveDate
-                    )}
-
                 </span>
 
 
@@ -3430,75 +3671,48 @@ function closeDriveModal(){
 }
 
 
+function navigateDashboardCard(sectionId){
+    const button = [...document.querySelectorAll(".menu button")].find(btn => (btn.getAttribute("onclick") || "").includes(`'${sectionId}'`));
+    showSection(sectionId, button || null);
+}
+
 /* =====================================================
    NAVIGATION
 ===================================================== */
 
-function showSection(
-    sectionId,
-    button
-){
-
-    document
-        .querySelectorAll(
-            ".content-section"
-        )
-        .forEach(
-            function(section){
-
-                section.classList.remove(
-                    "active"
-                );
-
-            }
-        );
-
-
-    const target =
-        document.getElementById(
-            sectionId
-        );
-
-
-    if(target){
-
-        target.classList.add(
-            "active"
-        );
-
+function showSection(sectionId, button){
+    document.querySelectorAll(".content-section").forEach(section => section.classList.toggle("active", section.id === sectionId));
+    document.querySelectorAll(".menu button").forEach(btn => btn.classList.toggle("active", btn === button));
+    if (sectionId === "profile") loadCompanyProfile();
+    if (sectionId === "drives" || sectionId === "dashboard" || sectionId === "placementRounds") loadDrives();
+    if (sectionId === "placementRounds") {
+        (async () => {
+            if (!companyApplications.length) await loadCompanyApplications();
+            await loadPlacementRoundManagement();
+        })();
     }
-
-
-    document
-        .querySelectorAll(
-            ".menu button"
-        )
-        .forEach(
-            function(btn){
-
-                btn.classList.remove(
-                    "active"
-                );
-
-            }
-        );
-
-
-    if(button){
-
-        button.classList.add(
-            "active"
-        );
-
+    if (sectionId === "applicants" || sectionId === "placementStatus") {
+        (async () => {
+            if (!drives.length) await loadDrives();
+            await loadCompanyApplications();
+        })();
     }
-
-
-    if(sectionId === "applicants"){
-
-        loadCompanyApplications();
-
+    if (sectionId === "updateResult") {
+        (async () => {
+            if (!drives.length) await loadDrives();
+            // Refresh application statuses whenever result-entry opens so finally
+            // selected/placed students are removed from the marks-entry candidate list.
+            await loadCompanyApplications();
+            await loadResultManagement();
+        })();
     }
-
+    if (sectionId === "viewResults") {
+        (async () => {
+            if (!drives.length) await loadDrives();
+            await loadSavedStudentResults();
+        })();
+    }
+    if (sectionId === "offerLetters") loadOfferLetters();
 }
 
 
@@ -3507,624 +3721,1143 @@ function showSection(
 ===================================================== */
 
 async function loadCompanyApplications(){
+    const container = document.getElementById("applicantsContainer");
+    const companyId = getCompanyId();
+    if (!container || !companyId) return;
 
-    const container =
-        document.getElementById(
-            "applicantsContainer"
-        );
+    container.innerHTML = "<div class='loading'>Loading student applications...</div>";
 
+    try {
+        let response = await fetch(`${API_URL}/applications/company/${encodeURIComponent(companyId)}`);
+        let data = await response.json().catch(() => ({}));
+        let usedCompanyEndpoint = response.ok;
 
-    const companyId =
-        getCompanyId();
+        if (response.status === 404 || response.status === 405) {
+            response = await fetch(`${API_URL}/applications`);
+            data = await response.json().catch(() => ({}));
+            usedCompanyEndpoint = false;
+        }
+        if (!response.ok) throw new Error(data.message || data.error || `Unable to load applications (${response.status})`);
 
+        let applications = Array.isArray(data) ? data : (data.applications || data.data || []);
+        const ownDriveIds = new Set((drives || []).map(d => Number(d.drive_id ?? d.driveId ?? d.id)).filter(Number.isFinite));
+        const ownName = String(companyData?.companyName || companyData?.company_name || companyUser?.companyName || companyUser?.company_name || companyUser?.name || "").trim().toLowerCase();
 
-    if(!container ||
-       !companyId){
+        if (!usedCompanyEndpoint) {
+            applications = applications.filter(app => {
+                const driveId = Number(app.drive_id ?? app.driveId ?? app.placement_drive_id);
+                if (Number.isFinite(driveId) && ownDriveIds.has(driveId)) return true;
+                const rowCompanyId = Number(app.company_id ?? app.companyId);
+                if (Number.isFinite(rowCompanyId) && rowCompanyId > 0) return rowCompanyId === Number(companyId);
+                const rowCompanyName = String(app.companyName || app.company_name || "").trim().toLowerCase();
+                return !!ownName && !!rowCompanyName && rowCompanyName === ownName;
+            });
+        } else {
+            applications = applications.filter(app => {
+                const driveId = Number(app.drive_id ?? app.driveId ?? app.placement_drive_id);
+                const rowCompanyId = Number(app.company_id ?? app.companyId);
+                if (Number.isFinite(rowCompanyId) && rowCompanyId > 0) return rowCompanyId === Number(companyId);
+                if (Number.isFinite(driveId) && ownDriveIds.size) return ownDriveIds.has(driveId);
+                return true;
+            });
+        }
 
+        companyApplications = applications;
+        const totalApplicantsElement = document.getElementById("totalApplicants");
+        const placementApplicantsElement = document.getElementById("placementApplicants");
+        if (totalApplicantsElement) totalApplicantsElement.textContent = applications.length;
+        if (placementApplicantsElement) placementApplicantsElement.textContent = applications.length;
+        updatePlacementStatus(applications);
+
+        if (!applications.length) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">👨‍🎓</div><h3>No student applications yet</h3><p>Applications for your placement drives will appear here.</p></div>`;
+            return;
+        }
+
+        container.innerHTML = `
+          <div class="applicants-table-wrap">
+            <table class="applicants-table student-applications-table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>Department</th><th>Company</th>
+                  <th>Job Title</th><th>Job Type</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${applications.map(app => {
+                    const status = String(app.application_status ?? app.applicationStatus ?? app.selection_status ?? app.selectionStatus ?? app.status ?? "APPLIED").toUpperCase();
+                    const studentName = app.fullName ?? app.full_name ?? app.studentName ?? app.student_name ?? "-";
+                    const department = app.department ?? app.department_name ?? app.course ?? app.course_name ?? "-";
+                    const companyName = app.companyName ?? app.company_name ?? companyData?.companyName ?? companyData?.company_name ?? companyUser?.companyName ?? companyUser?.company_name ?? companyUser?.name ?? "-";
+                    const jobTitle = app.jobTitle ?? app.job_title ?? "-";
+                    const jobType = app.jobType ?? app.job_type ?? "-";
+                    return `
+                      <tr>
+                        <td>${escapeHtml(studentName)}</td>
+                        <td>${escapeHtml(department)}</td><td>${escapeHtml(companyName)}</td>
+                        <td>${escapeHtml(jobTitle)}</td><td>${escapeHtml(jobType)}</td>
+                      </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+    } catch (error) {
+        console.error("Applications error:", error);
+        container.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><h3>Unable to load applications</h3><p>${escapeHtml(error.message || "Please try again.")}</p></div>`;
+    }
+}
+
+async function updateApplicationStatus(applicationId, status, button){
+    const id = Number(applicationId);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        alert("Application ID is missing or invalid. Please refresh the page and try again.");
         return;
+    }
 
+    status = String(status || "").toUpperCase();
+    if (!["SELECTED", "REJECTED"].includes(status)) {
+        alert("Invalid application status.");
+        return;
+    }
+
+    const action = status === "SELECTED" ? "select" : "reject";
+    if (!confirm(`Are you sure you want to ${action} this student?`)) return;
+
+    const previousText = button ? button.textContent : "";
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Updating...";
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/applications/${id}/status`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: status })
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        // The backend returns {status: "error", message: "..."} for
+        // validation failures, sometimes with HTTP 200. Check both.
+        if (!response.ok ||
+            String(result.status || "").toLowerCase() === "error" ||
+            result.success === false) {
+            throw new Error(
+                result.message || result.error || `Request failed (${response.status})`
+            );
+        }
+
+        alert(result.message || (status === "SELECTED"
+            ? "Student selected successfully."
+            : "Student rejected successfully."));
+
+        await loadCompanyApplications();
+
+    } catch (error) {
+        console.error("Application status update failed:", error);
+        alert("Failed to update application: " + error.message);
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = previousText;
+        }
+    }
+}
+
+/* Resolve drive id consistently across backend naming conventions. */
+function getApplicationDriveId(application){
+    if (!application) return null;
+    const raw = application.drive_id ?? application.driveId ?? application.placement_drive_id ?? application.placementDriveId;
+    const id = Number(raw);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/* =====================================================
+   PLACEMENT ROUND MANAGEMENT
+===================================================== */
+
+async function loadPlacementRoundManagement(){
+    const driveSelect = document.getElementById("roundDriveSelect");
+    if (!driveSelect) return;
+    driveSelect.innerHTML = '<option value="">Select placement drive</option>';
+    if (!drives.length) await loadDrives();
+    drives.forEach(drive => {
+        const driveId = Number(drive.drive_id || drive.driveId || drive.id);
+        if (!driveId) return;
+        driveSelect.insertAdjacentHTML("beforeend",
+            `<option value="${driveId}">${escapeHtml(drive.jobTitle || drive.job_title || "Placement Drive")} (ID: ${driveId})</option>`);
+    });
+    await loadRoundsForDrive(driveSelect.value || null);
+}
+
+function loadRoundApplications(){
+    const driveId = document.getElementById("roundDriveSelect")?.value || null;
+    loadRoundsForDrive(driveId);
+}
+
+async function loadRoundsForDrive(driveId){
+    const tbody = document.getElementById("placementRoundsTable");
+    if (!tbody) return;
+    if (!driveId) {
+        tbody.innerHTML = '<tr><td colspan="4">Select a placement drive to view rounds.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = '<tr><td colspan="4">Loading placement rounds...</td></tr>';
+    try {
+        const response = await fetch(`${API_URL}/placement-rounds/drive/${encodeURIComponent(driveId)}`);
+        const data = await response.json().catch(() => []);
+        if (!response.ok || data.error) throw new Error(data.message || data.error || "Unable to load placement rounds");
+        const rounds = Array.isArray(data) ? data : (data.rounds || data.data || []);
+        rounds.sort((a, b) => Number(a.round_id ?? a.roundId ?? a.id ?? 0) - Number(b.round_id ?? b.roundId ?? b.id ?? 0));
+        if (!rounds.length) {
+            tbody.innerHTML = '<tr><td colspan="4">No rounds created for this drive yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rounds.map((round, index) => `
+            <tr>
+                <td><strong>${escapeHtml(round.round_name || round.roundName || "-")}</strong></td>
+                <td>Drive stage ${index + 1}</td>
+                <td>${escapeHtml(round.drive_id ?? round.driveId ?? driveId)}</td>
+                <td><button type="button" class="danger-btn" onclick="deletePlacementRound(${Number(round.round_id || round.roundId)})">🗑️ Delete</button></td>
+            </tr>`).join("");
+    } catch (error) {
+        console.error("Placement rounds error:", error);
+        tbody.innerHTML = `<tr><td colspan="4">${escapeHtml(error.message || "Unable to load placement rounds.")}</td></tr>`;
+    }
+}
+
+async function createPlacementRound(){
+    const driveSelect = document.getElementById("roundDriveSelect");
+    const nameInput = document.getElementById("roundNameInput");
+    const message = document.getElementById("roundMessage");
+    const driveId = Number(driveSelect?.value);
+    const roundName = (nameInput?.value || "").trim();
+    const companyId = getCompanyId();
+
+    if (!driveSelect?.value || !Number.isInteger(driveId) || driveId <= 0) {
+        return showMessage(message, "Please select a valid placement drive.", "error");
+    }
+    if (!roundName) return showMessage(message, "Please enter a round name.", "error");
+    if (!companyId) return showMessage(message, "Company ID is missing. Please log out and log in again.", "error");
+
+    try {
+        const response = await fetch(`${API_URL}/placement-rounds`, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({round_name: roundName, drive_id: driveId, company_id: companyId})
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.error || data.status === "error") {
+            throw new Error(data.message || data.error || `Unable to create placement round (HTTP ${response.status})`);
+        }
+        nameInput.value = "";
+        showMessage(message, data.message || "Placement round created successfully.", "success");
+        await loadRoundsForDrive(String(driveId));
+    } catch(error) {
+        console.error("Create placement round error:", error);
+        showMessage(message, error.message || "Unable to create placement round.", "error");
+    }
+}
+
+async function deletePlacementRound(roundId){
+    const companyId = getCompanyId();
+    const driveId = document.getElementById("roundDriveSelect")?.value;
+    if (!companyId) return alert("Company ID not found. Please login again.");
+    if (!confirm("Delete this placement stage?")) return;
+    try {
+        const response = await fetch(`${API_URL}/placement-rounds/${encodeURIComponent(roundId)}?companyId=${encodeURIComponent(companyId)}`, {method:"DELETE"});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.error || data.status === "error") throw new Error(data.message || data.error || "Unable to delete round");
+        await loadRoundsForDrive(driveId);
+        showMessage(document.getElementById("roundMessage"), data.message || "Placement round deleted.", "success");
+    } catch(error) {
+        showMessage(document.getElementById("roundMessage"), error.message || "Unable to delete round.", "error");
+    }
+}
+
+/* =====================================================
+   BULK STUDENT RESULTS
+===================================================== */
+
+let resultSelectedStudents = [];
+
+async function loadResultManagement(){
+    const driveSelect = document.getElementById("resultDriveSelect");
+    const roundSelect = document.getElementById("resultRoundSelect");
+    if (!driveSelect || !roundSelect) return;
+
+    driveSelect.innerHTML = '<option value="">Select placement drive</option>';
+    roundSelect.innerHTML = '<option value="">Select placement round</option>';
+    document.getElementById("resultStudentsContainer").innerHTML = '<div class="empty-state"><p>Select a placement drive and round to view selected students.</p></div>';
+    document.getElementById("resultPassingMarks").value = "";
+    resultSelectedStudents = [];
+
+    if (!drives.length) await loadDrives();
+    drives.forEach(drive => {
+        const id = Number(drive.drive_id ?? drive.driveId ?? drive.id);
+        if (!Number.isInteger(id) || id <= 0) return;
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = `${drive.jobTitle || drive.job_title || "Placement Drive"} (ID: ${id})`;
+        driveSelect.appendChild(option);
+    });
+}
+
+async function loadResultRoundsAndStudents(){
+    const driveId = document.getElementById("resultDriveSelect").value;
+    const roundSelect = document.getElementById("resultRoundSelect");
+    roundSelect.innerHTML = '<option value="">Select placement round</option>';
+    resultSelectedStudents = [];
+    document.getElementById("resultStudentsContainer").innerHTML = '<div class="empty-state"><p>Select a placement round to view selected students.</p></div>';
+    document.getElementById("resultPassingMarks").value = "";
+    if (!driveId) return;
+
+    try {
+        const response = await fetch(`${API_URL}/placement-rounds/drive/${encodeURIComponent(driveId)}`);
+        const data = await response.json().catch(() => []);
+        if (!response.ok) throw new Error(data.message || data.error || "Unable to load placement rounds");
+        const rounds = Array.isArray(data) ? data : (data.rounds || data.data || []);
+        rounds.sort((a,b) => Number(a.round_id ?? a.roundId ?? a.id ?? 0) - Number(b.round_id ?? b.roundId ?? b.id ?? 0));
+        rounds.forEach(round => {
+            const id = Number(round.round_id ?? round.roundId ?? round.id);
+            if (!Number.isInteger(id) || id <= 0) return;
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = round.round_name || round.roundName || `Placement Round ${id}`;
+            roundSelect.appendChild(option);
+        });
+        if (!rounds.length) roundSelect.innerHTML = '<option value="">No placement rounds found</option>';
+    } catch (error) {
+        showMessage(document.getElementById("resultMessage"), error.message || "Unable to load rounds.", "error");
+    }
+}
+
+function getResultStudentDbId(app){
+    const value = app.student_id_db ?? app.studentDbId ?? app.studentIdDb ?? app.student_db_id ?? app.student_dbId ?? app.student_id ?? app.studentId;
+    const id = Number(value);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+async function loadResultStudentsForRound(){
+    const driveId = document.getElementById("resultDriveSelect").value;
+    const roundId = document.getElementById("resultRoundSelect").value;
+    const container = document.getElementById("resultStudentsContainer");
+    resultSelectedStudents = [];
+    if (!driveId || !roundId) {
+        container.innerHTML = '<div class="empty-state"><p>Select a placement drive and round.</p></div>';
+        return;
+    }
+
+    // Final-selected / placed students must never appear in result-entry again.
+    // In this project, application_status becomes SELECTED only after the student
+    // has passed every configured round and final placement is confirmed.
+    // Keep only active, not-yet-finally-selected applicants for this drive.
+    const excludedResultEntryStatuses = new Set([
+        "REJECTED", "WITHDRAWN", "CANCELLED", "CANCELED",
+        "SELECTED", "PLACED", "HIRED", "OFFER_ACCEPTED", "OFFER ACCEPTED"
+    ]);
+
+    const eligibleApplicants = companyApplications.filter(app => {
+        const status = String(
+            app.application_status ?? app.applicationStatus ??
+            app.selection_status ?? app.selectionStatus ?? app.status ?? "APPLIED"
+        ).trim().toUpperCase();
+        const hasFinalPlacement = [
+            app.placedCompany, app.placed_company, app.finalCompany, app.final_company
+        ].some(value => value != null && String(value).trim() !== "");
+
+        return String(getApplicationDriveId(app)) === String(driveId) &&
+               !excludedResultEntryStatuses.has(status) &&
+               !hasFinalPlacement &&
+               !!getResultStudentDbId(app);
+    });
+
+    // Round 1: all active applicants for the selected drive.
+    // Later rounds: only applicants who PASSed the immediately previous round.
+    let currentIndex = -1;
+    try {
+        const roundsResponse = await fetch(`${API_URL}/placement-rounds/drive/${encodeURIComponent(driveId)}`);
+        const roundsData = await roundsResponse.json().catch(() => []);
+        if (!roundsResponse.ok || roundsData.error) throw new Error(roundsData.message || roundsData.error || "Unable to verify round sequence.");
+        const rounds = (Array.isArray(roundsData) ? roundsData : (roundsData.rounds || roundsData.data || []))
+            .slice().sort((a,b) => Number(a.round_id ?? a.roundId ?? a.id ?? 0) - Number(b.round_id ?? b.roundId ?? b.id ?? 0));
+        currentIndex = rounds.findIndex(r => String(r.round_id ?? r.roundId ?? r.id) === String(roundId));
+        if (currentIndex < 0) throw new Error("Selected placement round was not found.");
+
+        if (currentIndex === 0) {
+            resultSelectedStudents = eligibleApplicants;
+        } else {
+            const previousRoundId = String(rounds[currentIndex - 1].round_id ?? rounds[currentIndex - 1].roundId ?? rounds[currentIndex - 1].id);
+            const resultsResponse = await fetch(`${API_URL}/results`);
+            const resultsData = await resultsResponse.json().catch(() => []);
+            if (!resultsResponse.ok || resultsData.error) throw new Error(resultsData.message || resultsData.error || "Unable to verify previous-round results.");
+            const previousResults = Array.isArray(resultsData) ? resultsData : (resultsData.results || resultsData.data || []);
+            const passedStudentIds = new Set(previousResults.filter(r =>
+                String(r.drive_id ?? r.driveId) === String(driveId) &&
+                String(r.round_id ?? r.roundId) === previousRoundId &&
+                String(r.result ?? r.result_status ?? r.resultStatus ?? "").toUpperCase() === "PASS"
+            ).map(r => String(r.student_id ?? r.studentId)));
+            resultSelectedStudents = eligibleApplicants.filter(app => passedStudentIds.has(String(getResultStudentDbId(app))));
+        }
+    } catch (error) {
+        container.innerHTML = `<div class="empty-state"><p>${escapeHtml(error.message || "Unable to verify previous-round results.")}</p></div>`;
+        return;
+    }
+
+    if (!resultSelectedStudents.length) {
+        const message = currentIndex === 0
+            ? "No active applicants are available for this placement drive. Rejected or withdrawn applications are excluded."
+            : "No students are eligible for this round yet. Students must PASS the immediately previous round to proceed.";
+        container.innerHTML = `<div class="empty-state"><p>${escapeHtml(message)}</p></div>`;
+        return;
+    }
+
+    container.innerHTML = `
+      <div class="applicants-table-wrap">
+        <table class="applicants-table">
+          <thead><tr><th>Sr. No.</th><th>Student Name</th><th>Marks (out of 100)</th><th>Result</th></tr></thead>
+          <tbody>
+            ${resultSelectedStudents.map((app,index) => {
+                const name = app.fullName ?? app.full_name ?? app.studentName ?? app.student_name ?? "Student";
+                const appId = app.application_id ?? app.applicationId ?? app.id ?? "";
+                return `<tr data-student-id="${getResultStudentDbId(app)}" data-application-id="${escapeHtml(appId)}">
+                  <td>${index+1}</td><td>${escapeHtml(name)}</td>
+                  <td><input class="result-student-marks" type="number" min="0" max="100" step="1" placeholder="Enter marks" oninput="updateResultPreview(this)" style="max-width:150px"></td>
+                  <td class="result-preview">—</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+}
+
+function updateResultPreview(input){
+    const row = input.closest("tr");
+    const cell = row?.querySelector(".result-preview");
+    const passing = Number(document.getElementById("resultPassingMarks").value);
+    const value = input.value.trim();
+    if (!cell) return;
+    if (!value || document.getElementById("resultPassingMarks").value === "" || !Number.isInteger(passing) || passing < 0 || passing > 100) {
+        cell.textContent = "—";
+        return;
+    }
+    const marks = Number(value);
+    cell.textContent = (!Number.isInteger(marks) || marks < 0 || marks > 100) ? "Invalid marks" : (marks >= passing ? "PASS" : "FAIL");
+}
+
+function refreshResultPreviews(){
+    document.querySelectorAll(".result-student-marks").forEach(updateResultPreview);
+}
+
+async function saveAllStudentResults(){
+    const driveId = Number(document.getElementById("resultDriveSelect").value);
+    const roundId = Number(document.getElementById("resultRoundSelect").value);
+    const passingText = document.getElementById("resultPassingMarks").value.trim();
+    const message = document.getElementById("resultMessage");
+    const button = document.getElementById("saveAllResultsBtn");
+    if (!driveId || !roundId || passingText === "") {
+        showMessage(message, "Please select a drive, round, and passing marks.", "error");
+        return;
+    }
+    const passingMarks = Number(passingText);
+    if (!Number.isInteger(passingMarks) || passingMarks < 0 || passingMarks > 100) {
+        showMessage(message, "Passing marks must be between 0 and 100.", "error");
+        return;
+    }
+    const rows = Array.from(document.querySelectorAll("#resultStudentsContainer tbody tr"));
+    if (!rows.length) {
+        showMessage(message, "There are no selected students to update.", "error");
+        return;
+    }
+    const entries = rows.map(row => ({
+        student_id: Number(row.dataset.studentId),
+        application_id: row.dataset.applicationId ? Number(row.dataset.applicationId) : undefined,
+        marks: Number(row.querySelector(".result-student-marks")?.value)
+    }));
+    const missing = entries.findIndex(entry => !Number.isInteger(entry.student_id) || !Number.isInteger(entry.marks) || entry.marks < 0 || entry.marks > 100 || rowInputEmpty(rows[entries.indexOf(entry)]));
+    if (missing !== -1) {
+        showMessage(message, `Please enter valid marks (0–100) for every student. Check row ${missing + 1}.`, "error");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving Results...";
+    let saved = 0;
+    const failures = [];
+    try {
+        const companyId = getCompanyId();
+        if (!companyId) throw new Error("Company ID not found. Please log in again.");
+
+        // Save the company's passing threshold for this placement round first.
+        const thresholdResponse = await fetch(`${API_URL}/placement-rounds/${roundId}/passing-marks`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ company_id: companyId, passing_marks: passingMarks })
+        });
+        const thresholdData = await thresholdResponse.json().catch(() => ({}));
+        if (!thresholdResponse.ok || thresholdData.error || thresholdData.status === "error") {
+            throw new Error(thresholdData.message || thresholdData.error || "Unable to save passing marks.");
+        }
+
+        for (const entry of entries) {
+            const payload = { student_id: entry.student_id, drive_id: driveId, round_id: roundId, marks: entry.marks };
+            if (entry.application_id) payload.application_id = entry.application_id;
+            const response = await fetch(`${API_URL}/results`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data.error || data.status === "error") failures.push(data.message || data.error || `Student ${entry.student_id}: save failed`);
+            else saved++;
+        }
+        if (failures.length) {
+            showMessage(message, `${saved} result(s) saved. ${failures.length} failed: ${failures.join("; ")}`, "error");
+        } else {
+            showMessage(message, `Passing marks (${passingMarks}) and all ${saved} student result(s) saved successfully.`, "success");
+            await loadSavedStudentResults();
+        }
+    } catch (error) {
+        showMessage(message, `${saved} result(s) saved before an error: ${error.message}`, "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "💾 Save All Results";
+    }
+}
+
+function rowInputEmpty(row){
+    return !row.querySelector(".result-student-marks")?.value.trim();
+}
+
+
+/* =====================================================
+   VIEW SAVED STUDENT RESULTS
+===================================================== */
+let savedStudentResults = [];
+let savedResultsAutoRefreshTimer = null;
+
+async function loadSavedStudentResults(preserveFilters = true){
+    const driveSelect = document.getElementById("viewResultsDrive");
+    const roundSelect = document.getElementById("viewResultsRound");
+    const container = document.getElementById("savedResultsContainer");
+    if (!driveSelect || !roundSelect || !container) return;
+
+    const previousDrive = preserveFilters ? driveSelect.value : "";
+    const previousRound = preserveFilters ? roundSelect.value : "";
+    if (!drives.length && typeof loadDrives === "function") {
+        await loadDrives();
+    }
+
+    container.innerHTML = '<div class="loading">Loading current results and placement eligibility...</div>';
+
+    try {
+        const response = await fetch(`${API_URL}/results`, { cache: "no-store" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.error || data.status === "error") {
+            throw new Error(data.message || data.error || `Unable to load results (HTTP ${response.status})`);
+        }
+
+        const allResults = Array.isArray(data) ? data : (data.results || data.data || []);
+        const allowedDriveIds = new Set(drives
+            .map(d => Number(d.drive_id ?? d.driveId ?? d.id))
+            .filter(Number.isFinite));
+        savedStudentResults = allResults.filter(r => {
+            const id = Number(r.drive_id ?? r.driveId ?? r.placement_drive_id);
+            return allowedDriveIds.size === 0 || allowedDriveIds.has(id);
+        });
+
+        // Rebuild drives with current backend names while preserving the user's filter.
+        driveSelect.innerHTML = '<option value="">All placement drives</option>';
+        drives.forEach(drive => {
+            const id = Number(drive.drive_id ?? drive.driveId ?? drive.id);
+            if (!Number.isInteger(id) || id <= 0) return;
+            const option = document.createElement("option");
+            option.value = String(id);
+            option.textContent = `${drive.jobTitle || drive.job_title || "Placement Drive"} (ID: ${id})`;
+            driveSelect.appendChild(option);
+        });
+        if (previousDrive && Array.from(driveSelect.options).some(option => option.value === previousDrive)) {
+            driveSelect.value = previousDrive;
+        }
+
+        // Rebuild available rounds from the latest result response for this drive.
+        const selectedDrive = driveSelect.value;
+        const roundIds = new Map();
+        savedStudentResults.forEach(r => {
+            const d = String(r.drive_id ?? r.driveId ?? r.placement_drive_id ?? "");
+            const id = r.round_id ?? r.roundId;
+            const name = r.round_name ?? r.roundName ?? (id ? `Round ${id}` : "Unknown round");
+            if (id && (!selectedDrive || d === selectedDrive)) roundIds.set(String(id), name);
+        });
+
+        roundSelect.innerHTML = '<option value="">All placement rounds</option>';
+        Array.from(roundIds.entries()).forEach(([id, name]) => {
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = name;
+            roundSelect.appendChild(option);
+        });
+        if (previousRound && Array.from(roundSelect.options).some(option => option.value === previousRound)) {
+            roundSelect.value = previousRound;
+        }
+
+        renderSavedStudentResults();
+    } catch (error) {
+        console.error("Load saved results error:", error);
+        container.innerHTML = `<div class="empty-state"><p>${escapeHtml(error.message || "Unable to load saved results.")}</p></div>`;
+    }
+}
+
+function renderSavedStudentResults(){
+    const container = document.getElementById("savedResultsContainer");
+    const driveId = document.getElementById("viewResultsDrive")?.value || "";
+    const roundId = document.getElementById("viewResultsRound")?.value || "";
+    const roundSelect = document.getElementById("viewResultsRound");
+    if (!container) return;
+
+    const filtered = savedStudentResults.filter(r => {
+        const d = String(r.drive_id ?? r.driveId ?? r.placement_drive_id ?? "");
+        const rd = String(r.round_id ?? r.roundId ?? "");
+        return (!driveId || d === driveId) && (!roundId || rd === roundId);
+    });
+
+    // Keep round choices in sync with the selected drive.
+    const roundNames = new Map();
+    savedStudentResults.forEach(r => {
+        const d = String(r.drive_id ?? r.driveId ?? r.placement_drive_id ?? "");
+        const id = String(r.round_id ?? r.roundId ?? "");
+        if (id && (!driveId || d === driveId) && !roundNames.has(id)) {
+            roundNames.set(id, r.round_name ?? r.roundName ?? `Round ${id}`);
+        }
+    });
+    if (roundSelect) {
+        const current = roundSelect.value;
+        roundSelect.innerHTML = '<option value="">All placement rounds</option>';
+        roundNames.forEach((name, id) => {
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = name;
+            roundSelect.appendChild(option);
+        });
+        roundSelect.value = Array.from(roundSelect.options).some(option => option.value === current) ? current : "";
+    }
+
+    if (!filtered.length) {
+        container.innerHTML = '<div class="empty-state"><p>No saved results found for this selection.</p></div>';
+        return;
+    }
+
+    container.innerHTML = `
+      <div class="applicants-table-wrap"><table class="applicants-table">
+        <thead><tr>
+          <th>Sr. No.</th><th>Student Name</th><th>Placement Drive</th><th>Round</th>
+          <th>Marks (out of 100)</th><th>Passing Marks</th><th>Current Result</th><th>Round Eligibility</th>
+        </tr></thead>
+        <tbody>${filtered.map((r, i) => {
+            const marks = Number(r.marks);
+            const passingRaw = r.passing_marks ?? r.passingMarks;
+            const passingMarks = passingRaw == null || String(passingRaw).trim() === "" ? NaN : Number(passingRaw);
+            // Calculate from the latest marks and latest passing threshold returned by the backend.
+            const result = !Number.isFinite(passingMarks) ? "PENDING"
+                : (Number.isFinite(marks) && marks >= passingMarks ? "PASS" : "FAIL");
+            const backendEligibility = String(r.round_eligibility ?? r.roundEligibility ?? "").trim().toUpperCase();
+            // A current FAIL/PENDING result must never be displayed as eligible.
+            // A backend NOT ELIGIBLE value also preserves failures in an earlier round.
+            const eligibility = result !== "PASS" || backendEligibility === "NOT ELIGIBLE"
+                ? "NOT ELIGIBLE"
+                : "ELIGIBLE";
+            const resultClass = result === "PASS" ? "badge-success" : result === "FAIL" ? "badge-failed" : "badge-pending";
+            const eligibilityClass = eligibility === "ELIGIBLE" ? "badge-success" : "badge-failed";
+            return `<tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(r.studentName ?? r.student_name ?? r.fullName ?? r.full_name ?? "Student")}</td>
+              <td>${escapeHtml(r.jobTitle ?? r.job_title ?? r.drive_name ?? r.driveName ?? "-")}</td>
+              <td>${escapeHtml(r.round_name ?? r.roundName ?? `Round ${r.round_id ?? r.roundId ?? "-"}`)}</td>
+              <td>${escapeHtml(r.marks ?? "-")}</td>
+              <td>${Number.isFinite(passingMarks) ? escapeHtml(passingMarks) : "Not set"}</td>
+              <td><span class="badge ${resultClass}">${result}</span></td>
+              <td><span class="badge ${eligibilityClass}">${escapeHtml(eligibility)}</span></td>
+            </tr>`;
+        }).join("")}</tbody>
+      </table></div>`;
+}
+
+function startSavedResultsAutoRefresh(){
+    if (savedResultsAutoRefreshTimer) clearInterval(savedResultsAutoRefreshTimer);
+    savedResultsAutoRefreshTimer = setInterval(() => {
+        const section = document.getElementById("viewResults");
+        if (section?.classList.contains("active") && document.visibilityState === "visible") {
+            loadSavedStudentResults(true);
+        }
+    }, 30000);
+}
+
+window.addEventListener("focus", () => {
+    const section = document.getElementById("viewResults");
+    if (section?.classList.contains("active")) loadSavedStudentResults(true);
+});
+
+document.addEventListener("visibilitychange", () => {
+    const section = document.getElementById("viewResults");
+    if (!document.hidden && section?.classList.contains("active")) loadSavedStudentResults(true);
+});
+
+startSavedResultsAutoRefresh();
+
+
+/* =====================================================
+   UPDATE PLACEMENT STATUS
+===================================================== */
+
+function updatePlacementStatus(applications){
+
+    let shortlisted = 0;
+    let selected = 0;
+    let rejected = 0;
+
+
+    applications.forEach(function(application){
+
+        const status = String(
+            application.selection_status ||
+            application.selectionStatus ||
+            application.applicationStatus ||
+            application.status ||
+            "Applied"
+        ).toLowerCase();
+
+
+        if(status.includes("shortlist")){
+            shortlisted++;
+        }
+
+
+        if(
+            status.includes("select") ||
+            status.includes("placed")
+        ){
+            selected++;
+        }
+
+
+        if(status.includes("reject")){
+            rejected++;
+        }
+
+    });
+
+
+    const shortlistedElement =
+        document.getElementById("placementShortlisted");
+
+    const selectedElement =
+        document.getElementById("placementSelected");
+
+    const rejectedElement =
+        document.getElementById("placementRejected");
+
+    const dashboardSelected =
+        document.getElementById("selectedCount");
+
+
+    if(shortlistedElement){
+        shortlistedElement.textContent = shortlisted;
+    }
+
+    if(selectedElement){
+        selectedElement.textContent = selected;
+    }
+
+    if(rejectedElement){
+        rejectedElement.textContent = rejected;
+    }
+
+    if(dashboardSelected){
+        dashboardSelected.textContent = selected;
     }
 
 
-    container.innerHTML =
-        "<div class='loading'>Loading student applications...</div>";
+    renderPlacementStatus(applications);
 
+}
+
+
+/* =====================================================
+   RENDER PLACEMENT STATUS
+===================================================== */
+
+async function renderPlacementStatus(applications){
+    const container = document.getElementById("placementStatusContainer");
+    if (!container) return;
+
+    if (!applications || !applications.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="icon">🎯</div>
+                <h3>No student applications available</h3>
+                <p>Student applications for your placement drives will appear here.</p>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = '<div class="empty-state"><p>Checking placement-round results and final eligibility...</p></div>';
+
+    try {
+        // Final selection is limited to applicants who passed every configured
+        // round for the same placement drive.
+        // Check every applicant, not only applicants already marked SELECTED.
+        // This section is the eligibility list for final selection.
+        const candidateApplications = applications;
+        const driveIds = [...new Set(candidateApplications.map(application => Number(
+            application.drive_id ?? application.driveId ?? application.placement_drive_id ?? application.placementDriveId
+        )).filter(id => Number.isInteger(id) && id > 0))];
+
+        const resultsResponse = await fetch(`${API_URL}/results`);
+        const resultsData = await resultsResponse.json().catch(() => []);
+        if (!resultsResponse.ok || resultsData.error) throw new Error(resultsData.message || resultsData.error || "Unable to verify placement results.");
+        const allResults = Array.isArray(resultsData) ? resultsData : (resultsData.results || resultsData.data || []);
+        const eligibleByDrive = new Map();
+
+        await Promise.all(driveIds.map(async driveId => {
+            const roundsResponse = await fetch(`${API_URL}/placement-rounds/drive/${encodeURIComponent(driveId)}`);
+            const roundsData = await roundsResponse.json().catch(() => []);
+            if (!roundsResponse.ok || roundsData.error) throw new Error(roundsData.message || roundsData.error || `Unable to verify rounds for drive ${driveId}.`);
+            const rounds = (Array.isArray(roundsData) ? roundsData : (roundsData.rounds || roundsData.data || []))
+                .slice().sort((a,b) => Number(a.round_id ?? a.roundId ?? a.id ?? 0) - Number(b.round_id ?? b.roundId ?? b.id ?? 0));
+            if (!rounds.length) {
+                eligibleByDrive.set(String(driveId), new Set());
+                return;
+            }
+            const passedInEveryRound = new Set();
+            const applicantsForDrive = candidateApplications.filter(app => String(app.drive_id ?? app.driveId ?? app.placement_drive_id ?? app.placementDriveId) === String(driveId));
+            applicantsForDrive.forEach(app => {
+                const studentId = Number(app.student_id ?? app.studentIdDb ?? app.student_db_id ?? app.student_dbId ?? app.studentId);
+                if (!Number.isInteger(studentId) || studentId <= 0) return;
+                const passedAll = rounds.every(round => {
+                    const roundId = String(round.round_id ?? round.roundId ?? round.id);
+                    return allResults.some(result =>
+                        String(result.drive_id ?? result.driveId ?? result.placement_drive_id ?? result.placementDriveId) === String(driveId) &&
+                        String(result.round_id ?? result.roundId) === roundId &&
+                        Number(result.student_id ?? result.studentId ?? result.student_id_db ?? result.studentDbId) === studentId &&
+                        String(result.result ?? result.result_status ?? result.resultStatus ?? result.pass_fail ?? result.passFail ?? "").toUpperCase() === "PASS"
+                    );
+                });
+                if (passedAll) passedInEveryRound.add(String(studentId));
+            });
+            eligibleByDrive.set(String(driveId), passedInEveryRound);
+        }));
+
+        applications = candidateApplications.filter(application => {
+            const driveId = String(application.drive_id ?? application.driveId ?? application.placement_drive_id ?? application.placementDriveId ?? "");
+            const studentId = String(application.student_id ?? application.studentIdDb ?? application.student_db_id ?? application.student_dbId ?? application.studentId ?? "");
+            return eligibleByDrive.get(driveId)?.has(studentId) === true;
+        });
+    } catch (error) {
+        console.error("Final selection eligibility check failed:", error);
+        container.innerHTML = `<div class="empty-state"><p>${escapeHtml(error.message || "Unable to verify final selection eligibility.")}</p></div>`;
+        return;
+    }
+
+    if (!applications.length) {
+        container.innerHTML = '<div class="empty-state"><p>No students are eligible for final selection yet. Students must PASS every configured placement round for their applied drive.</p></div>';
+        return;
+    }
+
+    container.innerHTML = `
+        <p class="muted-text" style="margin:0 0 12px;color:#526174;">
+            Only students who have passed every configured placement round are eligible for final selection and offer letters.
+        </p>
+        <div class="applicants-table-wrap">
+            <table class="applicants-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email ID</th>
+                        <th>Applied Drive</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${applications.map(function(application){
+                        const applicationId = Number(
+                            application.application_id ?? application.applicationId ?? application.id ?? application.applicationID
+                        ) || 0;
+                        const studentDbId = Number(
+                            application.student_id ?? application.studentIdDb ?? application.student_db_id ?? application.student_dbId ?? application.studentId
+                        ) || 0;
+                        const driveId = Number(
+                            application.drive_id ?? application.driveId ?? application.placement_drive_id ?? application.placementDriveId
+                        ) || 0;
+                        const status = String(
+                            application.application_status ?? application.applicationStatus ??
+                            application.selection_status ?? application.selectionStatus ?? application.status ?? "APPLIED"
+                        ).toUpperCase();
+                        const isSelected = status === "SELECTED" || status.includes("PLACED");
+                        const studentName = application.fullName || application.full_name || application.studentName || application.student_name || "-";
+                        const email = application.email || application.emailId || application.email_id || "-";
+                        const driveName = application.jobTitle || application.job_title || application.driveName || application.drive_name || "-";
+                        return `
+                            <tr>
+                                <td>${escapeHtml(studentName)}</td>
+                                <td>${escapeHtml(email)}</td>
+                                <td>${escapeHtml(driveName)}</td>
+                                <td>
+                                    ${isSelected
+                                        ? `<button type="button" class="applicant-action-btn select-status-btn" disabled>Selected</button>`
+                                        : `<button type="button" class="applicant-action-btn select-status-btn" onclick="updateApplicationStatus(${applicationId},'SELECTED',this)" ${applicationId ? "" : "disabled title=\"Application ID is missing\""}>Select</button>`}
+                                </td>
+                            </tr>`;
+                    }).join("")}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+/* =====================================================
+   OFFER LETTERS
+===================================================== */
+
+async function generateOfferLetter(studentId, driveId, button){
+    const student = Number(studentId);
+    const drive = Number(driveId);
+
+    if(!Number.isInteger(student) || student <= 0 ||
+       !Number.isInteger(drive) || drive <= 0){
+        alert("Student ID or placement drive ID is invalid.");
+        return;
+    }
+
+    const oldText = button ? button.textContent : "";
+    if(button){
+        button.disabled = true;
+        button.textContent = "Checking...";
+    }
 
     try{
-
-        const response =
-            await fetch(
-                `${API_URL}/applications/company/${encodeURIComponent(companyId)}`
-            );
-
-
-        const data =
-            await response
-                .json()
-                .catch(
-                    function(){
-
-                        return {};
-
-                    }
-                );
-
-
-        if(!response.ok){
-
-            throw new Error(
-                data.message ||
-                "Unable to load applications"
-            );
-
+        // Check existing records first to avoid an unnecessary duplicate POST.
+        const listResponse = await fetch(`${API_URL}/offer-letters`);
+        const listData = await listResponse.json().catch(() => []);
+        if(!listResponse.ok){
+            throw new Error(listData.message || "Unable to check existing offer letters.");
         }
 
+        const letters = Array.isArray(listData)
+            ? listData
+            : (listData.offerLetters || listData.offer_letters || listData.data || []);
 
-        const applications =
-            Array.isArray(data)
-                ? data
-                : (
-                    data.applications ||
-                    []
-                );
+        const existing = letters.find(letter => {
+            const existingStudentId = Number(
+                letter.student_id ?? letter.studentIdDb ??
+                letter.student_db_id ?? letter.student_dbId
+            );
+            const existingDriveId = Number(letter.drive_id ?? letter.driveId);
+            return existingStudentId === student && existingDriveId === drive;
+        });
 
-
-        document.getElementById(
-            "totalApplicants"
-        ).textContent =
-            applications.length;
-
-
-        document.getElementById(
-            "placementApplicants"
-        ).textContent =
-            applications.length;
-
-
-        if(!applications.length){
-
-            container.innerHTML = `
-
-                <div class="empty-state">
-
-                    <div class="icon">
-                        👨‍🎓
-                    </div>
-
-                    <h3>
-                        No student applications yet
-                    </h3>
-
-                    <p>
-                        Applications will appear here
-                        when students apply to your drives.
-                    </p>
-
-                </div>
-
-            `;
-
+        if(existing){
+            alert("An offer letter already exists for this student and drive. Check the Offer Letters section.");
+            await loadOfferLetters();
+            const menuButton = [...document.querySelectorAll(".menu button")]
+                .find(b => (b.getAttribute("onclick") || "").includes("'offerLetters'"));
+            showSection("offerLetters", menuButton || null);
             return;
-
         }
 
-
-        container.innerHTML = `
-
-            <div class="applicants-table-wrap">
-
-                <table class="applicants-table">
-
-                    <thead>
-
-                        <tr>
-
-                            <th>
-                                Student
-                            </th>
-
-                            <th>
-                                Contact
-                            </th>
-
-                            <th>
-                                Academic Details
-                            </th>
-
-                            <th>
-                                Personal Details
-                            </th>
-
-                            <th>
-                                Applied Drive
-                            </th>
-
-                            <th>
-                                Application
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        ${applications.map(
-                            function(application){
-
-                                return `
-
-                                    <tr>
-
-                                        <td>
-
-                                            <strong>
-                                                ${escapeHtml(
-                                                    application.fullName ||
-                                                    "-"
-                                                )}
-                                            </strong>
-
-                                            <br>
-
-                                            Student ID:
-                                            ${escapeHtml(
-                                                application.studentCode ||
-                                                application.studentId ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Gender:
-                                            ${escapeHtml(
-                                                application.gender ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            DOB:
-                                            ${formatDate(
-                                                application.dob
-                                            )}
-
-                                        </td>
-
-
-                                        <td>
-
-                                            ${escapeHtml(
-                                                application.email ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            ${escapeHtml(
-                                                application.mobile ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            ${escapeHtml(
-                                                application.address ||
-                                                "-"
-                                            )},
-
-                                            ${escapeHtml(
-                                                application.city ||
-                                                "-"
-                                            )},
-
-                                            ${escapeHtml(
-                                                application.state ||
-                                                "-"
-                                            )}
-
-                                        </td>
-
-
-                                        <td>
-
-                                            Department:
-                                            ${escapeHtml(
-                                                application.department ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Course:
-                                            ${escapeHtml(
-                                                application.course ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Academic Year:
-                                            ${escapeHtml(
-                                                application.academicYear ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            CGPA:
-                                            ${escapeHtml(
-                                                application.cgpa ??
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Skills:
-                                            ${escapeHtml(
-                                                application.skills ||
-                                                "-"
-                                            )}
-
-                                        </td>
-
-
-                                        <td>
-
-                                            10th:
-                                            ${escapeHtml(
-                                                application.tenthPercentage ??
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            12th:
-                                            ${escapeHtml(
-                                                application.twelfthPercentage ??
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Admission:
-                                            ${escapeHtml(
-                                                application.admissionYear ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Graduation:
-                                            ${escapeHtml(
-                                                application.graduationYear ||
-                                                "-"
-                                            )}
-
-                                        </td>
-
-
-                                        <td>
-
-                                            <strong>
-                                                ${escapeHtml(
-                                                    application.jobTitle ||
-                                                    "-"
-                                                )}
-                                            </strong>
-
-                                            <br>
-
-                                            ${escapeHtml(
-                                                application.jobType ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            ${escapeHtml(
-                                                application.location ||
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Package:
-                                            ${escapeHtml(
-                                                application.packageOffered ??
-                                                "-"
-                                            )}
-
-                                            <br>
-
-                                            Deadline:
-                                            ${formatDate(
-                                                application.applicationDeadline
-                                            )}
-
-                                        </td>
-
-
-                                        <td>
-
-                                            <span class="applicant-status">
-
-                                                ${escapeHtml(
-                                                    application.applicationStatus ||
-                                                    "Applied"
-                                                )}
-
-                                            </span>
-
-                                            <br>
-
-                                            Applied:
-                                            ${formatDate(
-                                                application.appliedAt
-                                            )}
-
-                                            <br>
-
-                                            Note:
-                                            ${escapeHtml(
-                                                application.note ||
-                                                "-"
-                                            )}
-
-                                        </td>
-
-                                    </tr>
-
-                                `;
-
-                            }
-                        ).join("")}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        `;
-
-    }
-    catch(error){
-
-        console.error(
-            "Applications error:",
-            error
-        );
-
-
-        container.innerHTML = `
-
-            <div class="empty-state">
-
-                <div class="icon">
-                    ⚠️
-                </div>
-
-                <h3>
-                    Unable to load applications
-                </h3>
-
-                <p>
-                    ${escapeHtml(
-                        error.message
-                    )}
-                </p>
-
-            </div>
-
-        `;
-
-    }
-
-}
-
-
-/* =====================================================
-   SHOW SECTION BY ID
-===================================================== */
-
-function showSectionById(
-    sectionId
-){
-
-    const buttons =
-        document.querySelectorAll(
-            ".menu button"
-        );
-
-
-    let targetButton =
-        null;
-
-
-    buttons.forEach(
-        function(button){
-
-            const text =
-                button.innerText
-                    .toLowerCase();
-
-
-            if(
-                sectionId === "profile" &&
-                text.includes(
-                    "company profile"
-                )
-            ){
-
-                targetButton =
-                    button;
-
-            }
-
-
-            if(
-                sectionId === "editProfile" &&
-                text.includes(
-                    "edit profile"
-                )
-            ){
-
-                targetButton =
-                    button;
-
-            }
-
+        const companyId = getCompanyId();
+        if (!companyId) {
+            throw new Error("Company ID not found. Please log in again.");
         }
-    );
 
+        // Use the local calendar date to avoid UTC timezone date shifts.
+        const now = new Date();
+        const offerDate = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0")
+        ].join("-");
 
-    showSection(
-        sectionId,
-        targetButton
-    );
+        const response = await fetch(`${API_URL}/offer-letters`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                student_id: student,
+                drive_id: drive,
+                company_id: companyId,
+                Offer_date: offerDate
+            })
+        });
 
-}
+        const raw = await response.text();
+        let data = {};
+        try{
+            data = raw ? JSON.parse(raw) : {};
+        }catch(_){
+            data = {message: raw};
+        }
 
+        if(!response.ok || data.error ||
+           String(data.status || "").toLowerCase() === "error"){
+            const message = data.message || data.error ||
+                `Request failed (${response.status})`;
 
-/* =====================================================
-   OPEN EDIT PROFILE
-===================================================== */
+            if(/already exists/i.test(message)){
+                alert("An offer letter already exists for this student and drive. Check the Offer Letters section.");
+                await loadOfferLetters();
+                const menuButton = [...document.querySelectorAll(".menu button")]
+                    .find(b => (b.getAttribute("onclick") || "").includes("'offerLetters'"));
+                showSection("offerLetters", menuButton || null);
+                return;
+            }
+            throw new Error(message);
+        }
 
-function openEditProfile(){
-
-    showSectionById(
-        "editProfile"
-    );
-
-}
-
-
-/* =====================================================
-   SHOW MESSAGE
-===================================================== */
-
-function showMessage(
-    element,
-    text,
-    type
-){
-
-    element.className =
-        `message ${type}`;
-
-
-    element.textContent =
-        text;
-
-
-    element.style.display =
-        "block";
-
-}
-
-
-/* =====================================================
-   NORMALIZE DATE
-===================================================== */
-
-function normalizeDate(value){
-
-    if(!value){
-
-        return "";
-
+        alert(data.message || "Offer letter generated successfully.");
+        await loadOfferLetters();
+    }catch(error){
+        console.error("Generate offer letter failed:", error);
+        alert(error.message || "Unable to generate offer letter.");
+    }finally{
+        if(button){
+            button.disabled = false;
+            button.textContent = oldText || "📄 Generate Offer Letter";
+        }
     }
-
-
-    return String(value)
-        .substring(
-            0,
-            10
-        );
-
 }
 
+async function loadOfferLetters(){
+    const container = document.getElementById("offerLettersContainer");
+    if(!container) return;
 
-/* =====================================================
-   FORMAT DATE
-===================================================== */
+    container.innerHTML = '<div class="loading">Loading offer letters...</div>';
 
-function formatDate(value){
+    try{
+        const response = await fetch(`${API_URL}/offer-letters`);
+        const data = await response.json().catch(() => []);
+        if(!response.ok){
+            throw new Error(data.message || "Unable to load offer letters");
+        }
 
-    if(!value){
+        const allLetters = Array.isArray(data)
+            ? data
+            : (data.offerLetters || data.offer_letters || data.data || []);
 
-        return "-";
+        const companyId = Number(getCompanyId() || 0);
+        const ownDriveIds = new Set((drives || [])
+            .map(d => Number(d.drive_id ?? d.driveId ?? d.id))
+            .filter(n => Number.isInteger(n) && n > 0));
 
+        const letters = allLetters.filter(letter => {
+            const rowCompanyId = Number(letter.company_id ?? letter.companyId ?? 0);
+            if(rowCompanyId > 0) return rowCompanyId === companyId;
+
+            const rowDriveId = Number(letter.drive_id ?? letter.driveId ?? 0);
+            return ownDriveIds.has(rowDriveId);
+        });
+
+        if(!letters.length){
+            container.innerHTML = '<div class="empty-state"><div class="icon">📄</div><h3>No offer letters generated</h3><p>Offer letters will appear here after students are selected.</p></div>';
+            return;
+        }
+
+        container.innerHTML = `
+          <div class="applicants-table-wrap">
+            <table class="applicants-table">
+              <thead>
+                <tr><th>Student</th><th>Company</th><th>Job</th><th>Package</th><th>Offer Date</th><th>PDF</th></tr>
+              </thead>
+              <tbody>
+                ${letters.map(letter => {
+                    const studentDbId = Number(letter.student_id ?? letter.studentIdDb ?? letter.student_db_id ?? letter.student_dbId ?? 0);
+                    const driveId = Number(letter.drive_id ?? letter.driveId ?? 0);
+                    const offerId = Number(letter.offer_letter_id ?? letter.offerLetterId ?? letter.offer_id ?? letter.id ?? 0);
+                    const pdfUrl = letter.pdf_url || letter.pdfUrl || letter.offer_letter_url || letter.offerLetterUrl || letter.file_url || letter.fileUrl || "";
+                    let downloadCell;
+                    if (pdfUrl) {
+                        downloadCell = `<a class="primary-btn" style="display:inline-block;text-decoration:none;padding:9px 14px" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener">⬇ Download PDF</a>`;
+                    } else if (studentDbId > 0 && driveId > 0) {
+                        // The backend identifies an offer letter by the student's database ID and drive ID.
+                        downloadCell = `<button type="button" class="secondary-btn" onclick="downloadOfferLetterByStudentDrive(${studentDbId},${driveId})">⬇ Download PDF</button>`;
+                    } else {
+                        downloadCell = `<span>Student/drive ID missing</span>`;
+                    }
+                    return `
+                  <tr>
+                    <td><strong>${escapeHtml(letter.studentName || letter.fullName || letter.full_name || "-")}</strong></td>
+                    <td>${escapeHtml(letter.companyName || letter.company_name || "-")}</td>
+                    <td>${escapeHtml(letter.jobTitle || letter.job_title || "-")}</td>
+                    <td>${escapeHtml(letter.package_offered ?? letter.packageOffered ?? "-")}</td>
+                    <td>${formatDate(letter.Offer_date || letter.offer_date || letter.offerDate)}</td>
+                    <td>${downloadCell}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+    }catch(error){
+        console.error("Load offer letters failed:", error);
+        container.innerHTML = `<div class="empty-state"><h3>Unable to load offer letters</h3><p>${escapeHtml(error.message || "Please try again.")}</p></div>`;
     }
-
-
-    const date =
-        new Date(value);
-
-
-    if(
-        Number.isNaN(
-            date.getTime()
-        )
-    ){
-
-        return escapeHtml(
-            String(value)
-        );
-
-    }
-
-
-    return escapeHtml(
-        date.toLocaleDateString(
-            "en-IN"
-        )
-    );
-
 }
-
-
-/* =====================================================
-   ESCAPE HTML
-===================================================== */
-
-function escapeHtml(value){
-
-    return String(value)
-
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-
-        .replace(
-            /</g,
-            "&lt;"
-        )
-
-        .replace(
-            />/g,
-            "&gt;"
-        )
-
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
-}
-
 
 /* =====================================================
    LOGOUT
 ===================================================== */
+
+/* OFFER LETTER PDF DOWNLOAD HELPERS */
+async function downloadOfferLetter(offerId){
+    const id = Number(offerId);
+    if(!Number.isInteger(id) || id <= 0){
+        alert("Offer letter ID is missing.");
+        return;
+    }
+    await downloadOfferPdfFromCandidates([
+        `${API_URL}/offer-letters/${encodeURIComponent(id)}/pdf`,
+        `${API_URL}/offer-letters/${encodeURIComponent(id)}/download`,
+        `${API_URL}/offer-letters/${encodeURIComponent(id)}/pdf-download`
+    ], `offer-letter-${id}.pdf`);
+}
+
+async function downloadOfferLetterByStudentDrive(studentId, driveId){
+    const student = Number(studentId);
+    const drive = Number(driveId);
+    if(!Number.isInteger(student) || student <= 0 || !Number.isInteger(drive) || drive <= 0){
+        alert("Student ID or drive ID is missing.");
+        return;
+    }
+    await downloadOfferPdfFromCandidates([
+        `${API_URL}/offer-letters/download?studentId=${encodeURIComponent(student)}&driveId=${encodeURIComponent(drive)}`,
+        `${API_URL}/offer-letters/pdf?student_id=${encodeURIComponent(student)}&drive_id=${encodeURIComponent(drive)}`,
+        `${API_URL}/offer-letters/${encodeURIComponent(student)}/${encodeURIComponent(drive)}/pdf`
+    ], `offer-letter-student-${student}-drive-${drive}.pdf`);
+}
+
+async function downloadOfferPdfFromCandidates(urls, filename){
+    for(const url of urls){
+        try{
+            const response = await fetch(url);
+            if(!response.ok) continue;
+            const type = (response.headers.get("content-type") || "").toLowerCase();
+            if(type.includes("application/json") || type.includes("text/html")) continue;
+            const blob = await response.blob();
+            if(!blob.size) continue;
+            const objectUrl = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = objectUrl;
+            anchor.download = filename;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(objectUrl);
+            return;
+        }catch(error){
+            console.warn("PDF download endpoint unavailable:", url, error);
+        }
+    }
+    alert("The backend PDF download endpoint is not available yet. The Spring Boot backend must generate or return the offer letter PDF.");
+}
 
 function logout(){
 
@@ -4169,6 +4902,11 @@ async function initializeDashboard(){
 
 
     await loadDrives();
+
+
+    await loadCompanyApplications();
+
+    await loadOfferLetters();
 
 }
 

@@ -75,13 +75,20 @@ button {
     color:#dce6f3;
 }
 
-.logout-btn {
+.logout-btn{
     border:none;
     background:#ffb703;
     color:#111;
-    padding:10px 20px;
-    border-radius:8px;
-    font-weight:700;
+    padding:10px 22px;
+    border-radius:25px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.logout-btn:hover{
+    background:white;
+    color:#0b1f3a;
 }
 
 .dashboard {
@@ -153,26 +160,6 @@ button {
     font-weight:700;
 }
 
-.notification-menu-btn {
-    position:relative;
-}
-
-.notification-count {
-    position:absolute;
-    right:12px;
-    top:8px;
-    min-width:20px;
-    height:20px;
-    padding:0 5px;
-    background:#dc3545;
-    color:white;
-    border-radius:20px;
-    font-size:11px;
-    display:none;
-    align-items:center;
-    justify-content:center;
-}
-
 .main-content {
     flex:1;
     padding:30px;
@@ -228,6 +215,25 @@ button {
     padding:24px;
     border-radius:15px;
     box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+
+.dashboard-stat-card {
+    width:100%;
+    border:0;
+    text-align:left;
+    color:inherit;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.dashboard-stat-card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 9px 28px rgba(0,0,0,.12);
+}
+
+.dashboard-stat-card:focus-visible {
+    outline:3px solid #ffb703;
+    outline-offset:3px;
 }
 
 .card-icon {
@@ -483,6 +489,22 @@ tr:hover {
     margin-bottom:15px;
 }
 
+.report-actions,
+.report-table-header > div {
+    position:relative;
+    z-index:2;
+    pointer-events:auto;
+}
+
+.report-actions button,
+.report-table-header button,
+.report-table-header input,
+.report-table-header select {
+    position:relative;
+    z-index:3;
+    pointer-events:auto;
+}
+
 .report-table-header > div {
     display:flex;
     align-items:center;
@@ -514,31 +536,6 @@ tr:hover {
     color:#0b1f3a;
 }
 
-.notification-layout {
-    display:grid;
-    grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);
-    gap:24px;
-    margin-bottom:25px;
-    align-items:start;
-}
-
-.notification-box,
-.notification-history {
-    background:linear-gradient(180deg,#ffffff 0%,#f9fbfe 100%);
-    padding:26px;
-    border-radius:16px;
-    border:1px solid #e8edf5;
-    box-shadow:0 8px 24px rgba(11,31,58,0.06);
-}
-
-.notification-box h3,
-.notification-history h3 {
-    color:#0b1f3a;
-    margin:0 0 20px;
-    font-size:22px;
-    letter-spacing:-0.02em;
-}
-
 .form-group {
     margin-bottom:18px;
 }
@@ -549,62 +546,6 @@ tr:hover {
     font-weight:700;
     color:#2e3b4e;
     margin-bottom:8px;
-}
-
-.channel-box {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;
-    margin:12px 0 22px;
-}
-
-.channel-option {
-    border:1px solid #dfe7f1;
-    background:#f8fafc;
-    padding:14px 16px;
-    border-radius:10px;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    color:#0b1f3a;
-    font-weight:600;
-    transition:all .2s ease;
-}
-
-.channel-option:hover {
-    border-color:#b9cce0;
-    background:#f1f6ff;
-}
-
-.channel-option input {
-    width:18px;
-    height:18px;
-    accent-color:#1455a0;
-}
-
-.notification-preview {
-    background:linear-gradient(135deg,#f7faff 0%,#eef4fb 100%);
-    padding:18px 20px;
-    border-radius:12px;
-    margin-top:15px;
-    border-left:4px solid #1455a0;
-    box-shadow:inset 0 0 0 1px rgba(20,85,160,0.04);
-}
-
-.notification-preview strong {
-    color:#0b1f3a;
-}
-
-.notification-preview > div {
-    margin-bottom:8px;
-}
-
-.notification-preview > div:last-child {
-    margin-bottom:0;
-}
-
-.notification-history .table-container {
-    margin-top:10px;
 }
 
 .report-header {
@@ -645,6 +586,34 @@ tr:hover {
 .report-card strong {
     font-size:27px;
     color:#0b1f3a;
+}
+
+.report-stat-button {
+    width:100%;
+    border:0;
+    text-align:left;
+    color:inherit;
+    font:inherit;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.report-stat-button:hover {
+    transform:translateY(-4px);
+    box-shadow:0 9px 28px rgba(0,0,0,.13);
+}
+
+.report-stat-button:focus-visible {
+    outline:3px solid #ffb703;
+    outline-offset:3px;
+}
+
+.report-card-hint {
+    display:block;
+    margin-top:12px;
+    color:#1455a0;
+    font-size:12px;
+    font-weight:700;
 }
 
 .chart-grid {
@@ -715,8 +684,7 @@ tr:hover {
         grid-template-columns:repeat(2,1fr);
     }
 
-    .chart-grid,
-    .notification-layout {
+    .chart-grid {
         grid-template-columns:1fr;
     }
 
@@ -783,8 +751,51 @@ tr:hover {
     .welcome h1 {
         font-size:23px;
     }
+}
 
-    .channel-box {
+/* ADMIN PROFILE */
+.profile-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:18px;
+}
+
+.profile-field input {
+    width:100%;
+    border:1px solid #d5dce5;
+    border-radius:8px;
+    padding:12px 13px;
+    font-size:14px;
+    background:#fff;
+}
+
+.profile-field input:focus {
+    outline:none;
+    border-color:#1455a0;
+    box-shadow:0 0 0 3px rgba(20,85,160,.12);
+}
+
+.profile-field input[readonly] {
+    background:#f1f4f8;
+    color:#687385;
+}
+
+.profile-note {
+    color:#64748b;
+    font-size:13px;
+    line-height:1.6;
+    margin:0 0 18px;
+}
+
+.profile-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:8px;
+}
+
+@media(max-width:600px) {
+    .profile-grid {
         grid-template-columns:1fr;
     }
 }
@@ -873,6 +884,13 @@ tr:hover {
 
         <li>
             <button
+                onclick="showSection('adminProfile',this)">
+                👤 Edit Profile
+            </button>
+        </li>
+
+        <li>
+            <button
                 onclick="showSection('students',this)">
                 👨‍🎓 Students
             </button>
@@ -894,31 +912,31 @@ tr:hover {
 
         <li>
             <button
-                onclick="showSection('applications',this)">
-                📋 Applications
+                onclick="showSection('studentPlaced',this)">
+                🎓 Student Placed
             </button>
         </li>
 
         <li>
             <button
-                class="notification-menu-btn"
-                onclick="showSection('notifications',this)">
-                🔔 Notifications
-
-                <span
-                    class="notification-count"
-                    id="notificationCount">
-                    0
-                </span>
+                onclick="showSection('applications',this)">
+                📋 Applications
             </button>
         </li>
-
-        <li>
+<li>
             <button
                 onclick="showSection('reports',this)">
                 📊 Reports
             </button>
         </li>
+
+        <li>
+            <button
+                onclick="showSection('courseDepartment',this)">
+                📚 Course & Department
+            </button>
+        </li>
+
 
         <li>
             <button
@@ -955,7 +973,7 @@ tr:hover {
 
         <p>
             Manage students, companies, placements,
-            applications, notifications and reports.
+            applications and reports.
         </p>
 
     </div>
@@ -963,48 +981,37 @@ tr:hover {
 
     <div class="cards">
 
-        <div class="card">
-
+        <button type="button" class="card dashboard-stat-card"
+                onclick="showSection('students')"
+                aria-label="View total students">
             <div class="card-icon">👨‍🎓</div>
-
             <h3 id="totalStudents">0</h3>
-
             <p>Total Students</p>
+        </button>
 
-        </div>
-
-
-        <div class="card">
-
+        <button type="button" class="card dashboard-stat-card"
+                onclick="showSection('studentPlaced')"
+                aria-label="View students placed">
             <div class="card-icon">💼</div>
-
             <h3 id="placedStudents">0</h3>
-
             <p>Students Placed</p>
+        </button>
 
-        </div>
-
-
-        <div class="card">
-
+        <button type="button" class="card dashboard-stat-card"
+                onclick="showSection('companies')"
+                aria-label="View registered companies">
             <div class="card-icon">🏢</div>
-
             <h3 id="totalCompanies">0</h3>
-
             <p>Registered Companies</p>
+        </button>
 
-        </div>
-
-
-        <div class="card">
-
+        <button type="button" class="card dashboard-stat-card"
+                onclick="showSection('reports')"
+                aria-label="View placement reports">
             <div class="card-icon">📈</div>
-
             <h3 id="placementPercentage">0%</h3>
-
             <p>Placement Rate</p>
-
-        </div>
+        </button>
 
     </div>
 
@@ -1022,7 +1029,6 @@ tr:hover {
                 <thead>
 
                     <tr>
-                        <th>Student ID</th>
                         <th>Name</th>
                         <th>Department</th>
                         <th>Company</th>
@@ -1127,8 +1133,6 @@ tr:hover {
                 <thead>
 
                     <tr>
-                        <th>ID</th>
-                        <th>Student ID</th>
                         <th>Name</th>
                         <th>Email</th>
                         <th>Mobile</th>
@@ -1273,15 +1277,12 @@ tr:hover {
 
                     <tr>
 
-                        <th>ID</th>
                         <th>Company Name</th>
                         <th>Email</th>
-                        <th>Username</th>
                         <th>Phone</th>
                         <th>Industry</th>
                         <th>Location</th>
                         <th>Website</th>
-                        <th>Registered</th>
 
                     </tr>
 
@@ -1291,7 +1292,7 @@ tr:hover {
 
                     <tr>
 
-                        <td colspan="9"
+                        <td colspan="8"
                             class="empty-state">
 
                             Loading companies...
@@ -1326,31 +1327,177 @@ tr:hover {
 
     <div class="panel">
 
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:15px;">
+
+            <div>
+                <h3 style="color:#0b1f3a;margin-bottom:5px;">
+                    🔐 Placement Drive Approval
+                </h3>
+                <p style="color:#777;font-size:13px;">
+                    Placement drives created by companies are shown here until the admin approves or rejects them.
+                </p>
+            </div>
+
+            <button
+                class="btn btn-primary"
+                onclick="loadPendingPlacementDrives()">
+                🔄 Refresh Pending Drives
+            </button>
+
+        </div>
+
         <div class="table-container">
 
             <table>
 
                 <thead>
-
                     <tr>
-
-                        <th>Student ID</th>
-                        <th>Name</th>
-                        <th>Department</th>
                         <th>Company</th>
+                        <th>Job Title</th>
+                        <th>Job Type</th>
+                        <th>Drive Date</th>
                         <th>Package</th>
+                        <th>Deadline</th>
                         <th>Status</th>
-
+                        <th>Action</th>
                     </tr>
-
                 </thead>
 
-                <tbody id="placementTable"></tbody>
+                <tbody id="pendingPlacementDrivesTable">
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            Loading pending placement drives...
+                        </td>
+                    </tr>
+                </tbody>
 
             </table>
 
         </div>
 
+    </div>
+
+
+    <div class="panel">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:15px;">
+
+            <div>
+                <h3 style="color:#0b1f3a;margin-bottom:5px;">
+                    🔔 Approved Placement Drives
+                </h3>
+                <p style="color:#777;font-size:13px;">
+                    Placement drives approved by the admin are listed below.
+                </p>
+            </div>
+
+            <button
+                class="btn btn-primary"
+                onclick="loadApprovedPlacementDrives()">
+                🔄 Refresh Approved Drives
+            </button>
+
+        </div>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Title</th>
+                        <th>Drive Date</th>
+                        <th>Package</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="approvedPlacementDrivesTable">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            Loading approved placement drives...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+<!-- =====================================================
+     STUDENT PLACED
+===================================================== -->
+
+<section
+    id="studentPlaced"
+    class="content-section">
+
+    <h2 class="section-title">
+        🎓 Student Placed
+    </h2>
+
+    <div class="panel">
+        <p style="color:#777;margin-bottom:16px;">
+            List of students who have successfully been placed. Use the filters to view placements by department, company, or job title.
+        </p>
+
+        <div class="filter-bar" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <select
+                id="placedDepartmentFilter"
+                class="form-select"
+                aria-label="Filter placed students by department"
+                onchange="filterPlacedStudents()">
+                <option value="">All Departments</option>
+            </select>
+
+            <select
+                id="placedCompanyFilter"
+                class="form-select"
+                aria-label="Filter placed students by company"
+                onchange="filterPlacedStudents()">
+                <option value="">All Companies</option>
+            </select>
+
+            <select
+                id="placedJobTitleFilter"
+                class="form-select"
+                aria-label="Filter placed students by job title"
+                onchange="filterPlacedStudents()">
+                <option value="">All Job Titles</option>
+            </select>
+
+            <input
+                id="placedStudentSearch"
+                class="form-control"
+                type="search"
+                placeholder="Search student name..."
+                aria-label="Search placed students"
+                oninput="filterPlacedStudents()">
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Company</th>
+                        <th>Job Title</th>
+                        <th>Package</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="placementTable"></tbody>
+            </table>
+        </div>
     </div>
 
 </section>
@@ -1371,6 +1518,42 @@ tr:hover {
 
     <div class="panel">
 
+        <p style="color:#777;margin-bottom:15px;">Filter student applications by department, company, job title and job type. You can combine filters to narrow the results.</p>
+
+        <div class="filter-bar" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <select
+                id="applicationDepartmentFilter"
+                class="form-select"
+                aria-label="Filter applications by department"
+                onchange="filterApplications()">
+                <option value="">All Departments</option>
+            </select>
+
+            <select
+                id="applicationCompanyFilter"
+                class="form-select"
+                aria-label="Filter applications by company"
+                onchange="filterApplications()">
+                <option value="">All Companies</option>
+            </select>
+
+            <select
+                id="applicationJobTitleFilter"
+                class="form-select"
+                aria-label="Filter applications by job title"
+                onchange="filterApplications()">
+                <option value="">All Job Titles</option>
+            </select>
+
+            <select
+                id="applicationJobTypeFilter"
+                class="form-select"
+                aria-label="Filter applications by job type"
+                onchange="filterApplications()">
+                <option value="">All Job Types</option>
+            </select>
+        </div>
+
         <div class="table-container">
 
             <table>
@@ -1378,7 +1561,6 @@ tr:hover {
                 <thead>
 
                     <tr>
-                        <th>Student ID</th>
                         <th>Name</th>
                         <th>Department</th>
                         <th>Company</th>
@@ -1392,7 +1574,7 @@ tr:hover {
 
                 <tbody id="applicationsTable">
                     <tr>
-                        <td colspan="6" class="empty-state">
+                        <td colspan="7" class="empty-state">
                             Loading applications...
                         </td>
                     </tr>
@@ -1405,371 +1587,6 @@ tr:hover {
     </div>
 
 </section>
-
-
-<!-- =====================================================
-     NOTIFICATIONS
-===================================================== -->
-
-<section
-    id="notifications"
-    class="content-section">
-
-
-    <div class="report-header">
-
-        <div>
-
-            <h2 class="section-title"
-                style="margin-bottom:5px;">
-
-                🔔 Notifications
-
-            </h2>
-
-            <p style="color:#777;">
-
-                Send placement-related notifications
-                to registered students.
-
-            </p>
-
-        </div>
-
-
-        <button
-            class="btn btn-primary"
-            onclick="loadNotificationHistory()">
-
-            🔄 Refresh History
-
-        </button>
-
-    </div>
-
-
-    <div class="notification-layout">
-
-
-        <div class="notification-box">
-
-            <h3>
-                📤 Send Notification
-            </h3>
-
-
-            <form
-                id="notificationForm"
-                onsubmit="sendNotification(event)">
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Select Student
-                    </label>
-
-                    <select
-                        class="form-select"
-                        id="notificationStudent"
-                        required
-                        onchange="loadSelectedStudent()">
-
-                        <option value="">
-                            Select student
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Student Email
-                    </label>
-
-                    <input
-                        class="form-control"
-                        id="notificationEmail"
-                        readonly>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Student Mobile
-                    </label>
-
-                    <input
-                        class="form-control"
-                        id="notificationMobile"
-                        readonly>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Notification Title
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="notificationTitle"
-                        maxlength="200"
-                        placeholder="Example: Placement Drive Update"
-                        required>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Message
-                    </label>
-
-                    <textarea
-                        class="form-control form-textarea"
-                        id="notificationMessage"
-                        placeholder="Write notification message..."
-                        required></textarea>
-
-                </div>
-
-
-                <label class="form-label">
-                    Send Through
-                </label>
-
-
-                <div class="channel-box">
-
-                    <label class="channel-option">
-
-                        <input
-                            type="checkbox"
-                            id="sendEmail"
-                            checked>
-
-                        📧 Email
-
-                    </label>
-
-
-                    <label class="channel-option">
-
-                        <input
-                            type="checkbox"
-                            id="sendMobile"
-                            checked>
-
-                        📱 Mobile / SMS
-
-                    </label>
-
-                </div>
-
-
-                <div class="notification-preview">
-
-                    <strong>
-                        Preview
-                    </strong>
-
-                    <br><br>
-
-                    <div>
-
-                        <strong>To:</strong>
-
-                        <span id="previewStudent">
-                            -
-                        </span>
-
-                    </div>
-
-
-                    <div>
-
-                        <strong>Title:</strong>
-
-                        <span id="previewTitle">
-                            -
-                        </span>
-
-                    </div>
-
-
-                    <div style="margin-top:8px;">
-
-                        <strong>Message:</strong>
-
-                        <div
-                            id="previewMessage"
-                            style="margin-top:5px;color:#666;">
-
-                            -
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <br>
-
-
-                <button
-                    type="submit"
-                    class="btn btn-primary">
-
-                    📤 Send Notification
-
-                </button>
-
-
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    onclick="resetNotificationForm()">
-
-                    Clear
-
-                </button>
-
-
-            </form>
-
-        </div>
-
-
-        <div class="notification-box">
-
-            <h3>
-                📌 Notification Information
-            </h3>
-
-
-            <div class="panel"
-                 style="background:#f4f7fb;box-shadow:none;">
-
-                <h4 style="color:#0b1f3a;margin-bottom:10px;">
-                    📧 Email Notification
-                </h4>
-
-                <p style="color:#666;line-height:1.7;">
-
-                    Student email is automatically
-                    loaded from the database.
-
-                </p>
-
-            </div>
-
-
-            <div class="panel"
-                 style="background:#f4f7fb;box-shadow:none;">
-
-                <h4 style="color:#0b1f3a;margin-bottom:10px;">
-                    📱 Mobile Notification
-                </h4>
-
-                <p style="color:#666;line-height:1.7;">
-
-                    Student mobile number is automatically
-                    loaded from the registered student record.
-
-                </p>
-
-            </div>
-
-
-            <div class="panel"
-                 style="background:#fff8e1;box-shadow:none;">
-
-                <h4 style="color:#856404;margin-bottom:10px;">
-                    ⚠️ Important
-                </h4>
-
-                <p style="color:#856404;line-height:1.7;">
-
-                    Notification is currently stored
-                    in the backend database.
-                    Actual Email/SMS provider can be
-                    connected later.
-
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="notification-history">
-
-        <h3>
-            📜 Notification History
-        </h3>
-
-
-        <div class="table-container">
-
-            <table>
-
-                <thead>
-
-                    <tr>
-
-                        <th>ID</th>
-                        <th>Student</th>
-                        <th>Email</th>
-                        <th>Mobile</th>
-                        <th>Title</th>
-                        <th>Email Status</th>
-                        <th>Mobile Status</th>
-                        <th>Overall Status</th>
-                        <th>Date</th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="notificationHistoryTable">
-
-                    <tr>
-
-                        <td
-                            colspan="9"
-                            class="empty-state">
-
-                            Loading...
-
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</section>
-
-
 <!-- =====================================================
      REPORTS
 ===================================================== -->
@@ -1803,8 +1620,9 @@ tr:hover {
         <div class="report-actions no-print">
 
             <button
-                class="btn btn-primary"
-                onclick="loadReports()">
+                type="button"
+                id="reportRefreshButton"
+                class="btn btn-primary">
 
                 🔄 Refresh
 
@@ -1812,8 +1630,9 @@ tr:hover {
 
 
             <button
-                class="btn btn-success"
-                onclick="downloadPDF()">
+                type="button"
+                id="reportDownloadAllButton"
+                class="btn btn-success">
 
                 📄 Download PDF
 
@@ -1821,8 +1640,9 @@ tr:hover {
 
 
             <button
-                class="btn btn-dark"
-                onclick="window.print()">
+                type="button"
+                id="reportPrintAllButton"
+                class="btn btn-dark">
 
                 🖨️ Print
 
@@ -1835,35 +1655,41 @@ tr:hover {
 
     <div class="report-grid">
 
-        <div class="report-card">
+        <button type="button" class="report-card report-stat-button" onclick="openReportMetric('totalStudents')" aria-label="View all students in the complete placement report">
             <h4>Total Students</h4>
             <strong id="reportTotalStudents">0</strong>
-        </div>
+            <span class="report-card-hint">Click to view students →</span>
+        </button>
 
-        <div class="report-card">
+        <button type="button" class="report-card report-stat-button" onclick="openReportMetric('placedStudents')" aria-label="View placed students in the complete placement report">
             <h4>Total Placed</h4>
             <strong id="reportPlaced">0</strong>
-        </div>
+            <span class="report-card-hint">Click to view placed students →</span>
+        </button>
 
-        <div class="report-card">
+        <button type="button" class="report-card report-stat-button" onclick="openReportMetric('notPlacedStudents')" aria-label="View students who are not placed">
             <h4>Not Placed</h4>
             <strong id="reportNotPlaced">0</strong>
-        </div>
+            <span class="report-card-hint">Click to view students →</span>
+        </button>
 
-        <div class="report-card">
+        <button type="button" class="report-card report-stat-button" onclick="openReportMetric('placementRate')" aria-label="View placement rate breakdown">
             <h4>Placement Rate</h4>
             <strong id="reportRate">0%</strong>
-        </div>
+            <span class="report-card-hint">Click to view year-wise rates →</span>
+        </button>
 
-        <div class="report-card">
+        <button type="button" class="report-card report-stat-button" onclick="openReportMetric('highestPackage')" aria-label="View highest package details">
             <h4>Highest Package</h4>
             <strong id="reportHighestPackage">₹0 LPA</strong>
-        </div>
+            <span class="report-card-hint">Click to view package details →</span>
+        </button>
 
-        <div class="report-card">
+        <button type="button" class="report-card report-stat-button" onclick="openReportMetric('averagePackage')" aria-label="View average package by company">
             <h4>Average Package</h4>
             <strong id="reportAveragePackage">₹0 LPA</strong>
-        </div>
+            <span class="report-card-hint">Click to view company averages →</span>
+        </button>
 
     </div>
 
@@ -1885,13 +1711,12 @@ tr:hover {
                 <select
                     class="search-box report-filter"
                     id="yearReportFilter"
-                    onchange="filterReportTables()"
                     style="flex:0 0 180px; min-width:160px;">
                     <option value="all">All Years</option>
                 </select>
 
-                <button class="btn btn-success" onclick="downloadReportTable('yearReportTable', 'Year-wise Placement Report')" style="padding:8px 12px;">📄 PDF</button>
-                <button class="btn btn-dark" onclick="printReportTable('yearReportTable', 'Year-wise Placement Report')" style="padding:8px 12px;">🖨️ Print</button>
+                <button type="button" class="btn btn-success" data-report-action="download-table" data-table-id="yearReportTable" data-report-title="Year-wise Placement Report" style="padding:8px 12px;">📄 PDF</button>
+                <button type="button" class="btn btn-dark" data-report-action="print-table" data-table-id="yearReportTable" data-report-title="Year-wise Placement Report" style="padding:8px 12px;">🖨️ Print</button>
             </div>
         </div>
 
@@ -1937,13 +1762,12 @@ tr:hover {
                 <select
                     class="search-box report-filter"
                     id="departmentReportFilter"
-                    onchange="filterReportTables()"
                     style="flex:0 0 180px; min-width:160px;">
                     <option value="all">All Departments</option>
                 </select>
 
-                <button class="btn btn-success" onclick="downloadReportTable('departmentReportTable', 'Department-wise Placement Report')" style="padding:8px 12px;">📄 PDF</button>
-                <button class="btn btn-dark" onclick="printReportTable('departmentReportTable', 'Department-wise Placement Report')" style="padding:8px 12px;">🖨️ Print</button>
+                <button type="button" class="btn btn-success" data-report-action="download-table" data-table-id="departmentReportTable" data-report-title="Department-wise Placement Report" style="padding:8px 12px;">📄 PDF</button>
+                <button type="button" class="btn btn-dark" data-report-action="print-table" data-table-id="departmentReportTable" data-report-title="Department-wise Placement Report" style="padding:8px 12px;">🖨️ Print</button>
             </div>
         </div>
 
@@ -1989,13 +1813,12 @@ tr:hover {
                 <select
                     class="search-box report-filter"
                     id="companyReportFilter"
-                    onchange="filterReportTables()"
                     style="flex:0 0 180px; min-width:160px;">
                     <option value="all">All Companies</option>
                 </select>
 
-                <button class="btn btn-success" onclick="downloadReportTable('companyReportTable', 'Company-wise Students Placed')" style="padding:8px 12px;">📄 PDF</button>
-                <button class="btn btn-dark" onclick="printReportTable('companyReportTable', 'Company-wise Students Placed')" style="padding:8px 12px;">🖨️ Print</button>
+                <button type="button" class="btn btn-success" data-report-action="download-table" data-table-id="companyReportTable" data-report-title="Company-wise Students Placed" style="padding:8px 12px;">📄 PDF</button>
+                <button type="button" class="btn btn-dark" data-report-action="print-table" data-table-id="companyReportTable" data-report-title="Company-wise Students Placed" style="padding:8px 12px;">🖨️ Print</button>
             </div>
         </div>
 
@@ -2040,13 +1863,12 @@ tr:hover {
                 <select
                     class="search-box report-filter"
                     id="genderReportFilter"
-                    onchange="filterReportTables()"
                     style="flex:0 0 180px; min-width:160px;">
                     <option value="all">All Genders</option>
                 </select>
 
-                <button class="btn btn-success" onclick="downloadReportTable('genderReportTable', 'Gender-wise Placement')" style="padding:8px 12px;">📄 PDF</button>
-                <button class="btn btn-dark" onclick="printReportTable('genderReportTable', 'Gender-wise Placement')" style="padding:8px 12px;">🖨️ Print</button>
+                <button type="button" class="btn btn-success" data-report-action="download-table" data-table-id="genderReportTable" data-report-title="Gender-wise Placement" style="padding:8px 12px;">📄 PDF</button>
+                <button type="button" class="btn btn-dark" data-report-action="print-table" data-table-id="genderReportTable" data-report-title="Gender-wise Placement" style="padding:8px 12px;">🖨️ Print</button>
             </div>
         </div>
 
@@ -2087,20 +1909,10 @@ tr:hover {
                     class="search-box report-search"
                     id="completeReportSearch"
                     placeholder="Filter complete report..."
-                    onkeyup="filterReportTables()">
+                    oninput="resetCompleteReportStatusFocus()">
 
-                <select
-                    class="search-box report-filter"
-                    id="completeReportFilter"
-                    onchange="filterReportTables()"
-                    style="flex:0 0 180px; min-width:160px;">
-                    <option value="all">All Students</option>
-                    <option value="placed">Placed</option>
-                    <option value="not-placed">Not Placed</option>
-                </select>
-
-                <button class="btn btn-success" onclick="downloadReportTable('completeReportTable', 'Complete Student Placement Report')" style="padding:8px 12px;">📄 PDF</button>
-                <button class="btn btn-dark" onclick="printReportTable('completeReportTable', 'Complete Student Placement Report')" style="padding:8px 12px;">🖨️ Print</button>
+                <button type="button" class="btn btn-success" data-report-action="download-table" data-table-id="completeReportTable" data-report-title="Complete Student Placement Report" style="padding:8px 12px;">📄 PDF</button>
+                <button type="button" class="btn btn-dark" data-report-action="print-table" data-table-id="completeReportTable" data-report-title="Complete Student Placement Report" style="padding:8px 12px;">🖨️ Print</button>
             </div>
         </div>
 
@@ -2111,7 +1923,6 @@ tr:hover {
                 <thead>
 
                     <tr>
-                        <th>Student ID</th>
                         <th>Name</th>
                         <th>Department</th>
                         <th>Gender</th>
@@ -2131,12 +1942,270 @@ tr:hover {
 
     </div>
 
+    <div class="panel" id="notPlacedReportPanel">
+        <div class="report-table-header">
+            <h3 style="color:#0b1f3a;margin:0;">
+                🚫 Not Placed Students Report
+            </h3>
+
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:nowrap; justify-content:flex-end; min-width:0;">
+                <input
+                    class="search-box report-search"
+                    id="notPlacedReportSearch"
+                    placeholder="Search not placed students..."
+                    onkeyup="filterReportTables()">
+
+                <button type="button" class="btn btn-success" data-report-action="download-table" data-table-id="notPlacedStudentsReportTable" data-report-title="Not Placed Students Report" style="padding:8px 12px;">📄 PDF</button>
+                <button type="button" class="btn btn-dark" data-report-action="print-table" data-table-id="notPlacedStudentsReportTable" data-report-title="Not Placed Students Report" style="padding:8px 12px;">🖨️ Print</button>
+            </div>
+        </div>
+
+        <p style="color:#777;margin-bottom:14px;">
+            Total not placed students: <strong id="notPlacedReportCount">0</strong>
+        </p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Department</th>
+                        <th>Course</th>
+                        <th>Gender</th>
+                        <th>CGPA</th>
+                    </tr>
+                </thead>
+                <tbody id="notPlacedStudentsReportTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     COURSE & DEPARTMENT MANAGEMENT
+===================================================== -->
+
+<section
+    id="courseDepartment"
+    class="content-section">
+
+    <h2 class="section-title">
+        📚 Course & Department Management
+    </h2>
+
+    <p style="color:#666;margin-bottom:20px;">
+        Admin can add new departments and courses. Courses are linked to a department.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:25px;">
+
+        <div class="panel">
+            <h3 style="color:#0b1f3a;margin-bottom:15px;">
+                ➕ Add New Department
+            </h3>
+
+            <form onsubmit="addNewDepartment(event)">
+                <label style="display:block;font-weight:700;margin-bottom:7px;">
+                    Department Name
+                </label>
+
+                <input
+                    type="text"
+                    id="newDepartmentName"
+                    class="form-control"
+                    placeholder="Example: Computer Science"
+                    maxlength="100"
+                    required
+                    style="margin-bottom:12px;">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary">
+                    ➕ Add Department
+                </button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h3 style="color:#0b1f3a;margin-bottom:15px;">
+                ➕ Add New Course
+            </h3>
+
+            <form onsubmit="addNewCourse(event)">
+                <label style="display:block;font-weight:700;margin-bottom:7px;">
+                    Course Name
+                </label>
+
+                <input
+                    type="text"
+                    id="newCourseName"
+                    class="form-control"
+                    placeholder="Example: MCA"
+                    maxlength="100"
+                    required
+                    style="margin-bottom:12px;">
+
+                <label style="display:block;font-weight:700;margin-bottom:7px;">
+                    Department
+                </label>
+
+                <select
+                    id="newCourseDepartment"
+                    class="form-select"
+                    required
+                    style="margin-bottom:12px;">
+                    <option value="">Select Department</option>
+                </select>
+
+                <button
+                    type="submit"
+                    class="btn btn-success">
+                    ➕ Add Course
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+            <h3 style="color:#0b1f3a;margin:0;">
+                🏛️ Departments
+            </h3>
+
+            <button
+                class="btn btn-primary"
+                onclick="loadCourseDepartmentManagement()">
+                🔄 Refresh
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Department Name</th>
+                    </tr>
+                </thead>
+                <tbody id="departmentManagementTable">
+                    <tr>
+                        <td colspan="2" class="empty-state">
+                            Loading departments...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3 style="color:#0b1f3a;margin-bottom:15px;">
+            🎓 Courses
+        </h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Course Name</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+                <tbody id="courseManagementTable">
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            Loading courses...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </section>
 
 
 <!-- =====================================================
      SETTINGS
 ===================================================== -->
+
+<!-- =====================================================
+     ADMIN PROFILE
+===================================================== -->
+<section
+    id="adminProfile"
+    class="content-section">
+
+    <h2 class="section-title">👤 Edit Profile</h2>
+
+    <div class="panel">
+        <h3 style="color:#0b1f3a;margin-bottom:8px;">Personal Information</h3>
+        <p class="profile-note">
+            Update your name, email address, username and mobile number.
+            Enter your current password to confirm and save these changes.
+        </p>
+
+        <form id="adminProfileForm" onsubmit="saveAdminProfile(event)">
+            <div class="profile-grid">
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileFullName">Full Name *</label>
+                    <input type="text" id="profileFullName" maxlength="100" required autocomplete="name">
+                </div>
+
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileEmail">Email Address *</label>
+                    <input type="email" id="profileEmail" maxlength="150" required autocomplete="email">
+                </div>
+
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileUsername">Username *</label>
+                    <input type="text" id="profileUsername" maxlength="80" required autocomplete="username">
+                </div>
+
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileMobile">Mobile Number *</label>
+                    <input type="tel" id="profileMobile" maxlength="10" minlength="10"
+                           pattern="[6-9][0-9]{9}" inputmode="numeric"
+                           placeholder="10-digit mobile number" required autocomplete="tel"
+                           title="Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9">
+                </div>
+            </div>
+
+            <hr style="border:0;border-top:1px solid #e7edf4;margin:8px 0 22px;">
+            <h3 style="color:#0b1f3a;margin-bottom:8px;">Change Password</h3>
+            <p class="profile-note">Leave the new password fields blank to keep your current password. A new password must contain at least 6 characters.</p>
+
+            <div class="profile-grid">
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileCurrentPassword">Current Password *</label>
+                    <input type="password" id="profileCurrentPassword" required autocomplete="current-password">
+                </div>
+
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileNewPassword">New Password</label>
+                    <input type="password" id="profileNewPassword" minlength="6" autocomplete="new-password">
+                </div>
+
+                <div class="form-group profile-field">
+                    <label class="form-label" for="profileConfirmPassword">Confirm New Password</label>
+                    <input type="password" id="profileConfirmPassword" minlength="6" autocomplete="new-password">
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="btn btn-primary" id="saveAdminProfileButton">💾 Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="resetAdminProfileForm()">Reset</button>
+            </div>
+        </form>
+    </div>
+</section>
+
 
 <section
     id="settings"
@@ -2219,13 +2288,17 @@ const API_URL =
    GLOBAL DATA
 ===================================================== */
 
+let currentAdmin = null;
+
 let students = [];
 
 let applications = [];
 
 let companies = [];
 
-let notifications = [];
+// Used only when a dashboard metric shortcut opens the complete report.
+let completeReportStatusFocus = "all";
+
 
 let yearChart = null;
 let departmentChart = null;
@@ -2239,52 +2312,154 @@ let genderChart = null;
 
 function loadAdmin() {
 
-    let admin = null;
-
     try {
-
-        const saved =
-            localStorage.getItem("adminUser");
-
-        if (saved) {
-            admin = JSON.parse(saved);
-        }
-
-    } catch(error) {
-
-        console.error(error);
-
+        const saved = localStorage.getItem("adminUser");
+        currentAdmin = saved ? JSON.parse(saved) : null;
+    } catch (error) {
+        console.error("Unable to read admin profile:", error);
+        currentAdmin = null;
     }
 
-
     const name =
-        admin?.fullName ||
-        admin?.name ||
-        admin?.username ||
+        currentAdmin?.fullName ||
+        currentAdmin?.name ||
+        currentAdmin?.username ||
         "Administrator";
 
+    document.getElementById("sidebarAdminName").textContent = name;
+    document.getElementById("welcomeAdminName").textContent = name;
+    document.getElementById("settingsAdminName").textContent = name;
+    document.getElementById("adminInitial").textContent = name.charAt(0).toUpperCase();
 
-    document.getElementById(
-        "sidebarAdminName"
-    ).textContent = name;
-
-
-    document.getElementById(
-        "welcomeAdminName"
-    ).textContent = name;
-
-
-    document.getElementById(
-        "settingsAdminName"
-    ).textContent = name;
-
-
-    document.getElementById(
-        "adminInitial"
-    ).textContent =
-        name.charAt(0).toUpperCase();
-
+    fillAdminProfileForm();
 }
+
+function getCurrentAdminNumericId() {
+    const rawId = currentAdmin?.id ?? currentAdmin?.adminDbId;
+    const id = Number(rawId);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function fillAdminProfileForm() {
+    const fullNameField = document.getElementById("profileFullName");
+    if (!fullNameField) return;
+
+    fullNameField.value = currentAdmin?.fullName || currentAdmin?.name || "";
+    document.getElementById("profileEmail").value = currentAdmin?.email || "";
+    document.getElementById("profileUsername").value = currentAdmin?.username || "";
+    document.getElementById("profileMobile").value =
+        currentAdmin?.mobile || currentAdmin?.mobileNumber || currentAdmin?.phone || "";
+}
+
+async function loadAdminProfile() {
+    const id = getCurrentAdminNumericId();
+    if (!id) {
+        showToast("Admin login session could not be identified. Please log out and log in again.", true);
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/admin/profile/${id}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.status === "error") {
+            throw new Error(data.message || "Unable to load admin profile.");
+        }
+
+        const profile = data.admin || data.user || data;
+        currentAdmin = { ...currentAdmin, ...profile };
+        localStorage.setItem("adminUser", JSON.stringify(currentAdmin));
+        loadAdmin();
+    } catch (error) {
+        console.error("Load admin profile error:", error);
+        showToast(error.message || "Unable to load admin profile. Check backend connection.", true);
+    }
+}
+
+async function saveAdminProfile(event) {
+    event.preventDefault();
+
+    const id = getCurrentAdminNumericId();
+    if (!id) {
+        showToast("Admin login session could not be identified. Please log out and log in again.", true);
+        return;
+    }
+
+    const fullName = document.getElementById("profileFullName").value.trim();
+    const email = document.getElementById("profileEmail").value.trim();
+    const username = document.getElementById("profileUsername").value.trim();
+    const mobile = document.getElementById("profileMobile").value.trim();
+    const currentPassword = document.getElementById("profileCurrentPassword").value;
+    const newPassword = document.getElementById("profileNewPassword").value;
+    const confirmPassword = document.getElementById("profileConfirmPassword").value;
+
+    if (!fullName || !email || !username || !mobile || !currentPassword) {
+        showToast("Complete all required fields, including your mobile number and current password.", true);
+        return;
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+        showToast("Enter a valid 10-digit Indian mobile number.", true);
+        return;
+    }
+
+    if (newPassword || confirmPassword) {
+        if (newPassword.length < 6) {
+            showToast("New password must contain at least 6 characters.", true);
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            showToast("New password and confirmation do not match.", true);
+            return;
+        }
+    }
+
+    const button = document.getElementById("saveAdminProfileButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const response = await fetch(`${API_URL}/admin/profile/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fullName,
+                email,
+                username,
+                mobile,
+                currentPassword,
+                newPassword
+            })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.status === "error") {
+            throw new Error(data.message || `Profile update failed (HTTP ${response.status}).`);
+        }
+
+        currentAdmin = { ...currentAdmin, ...(data.admin || { fullName, email, username, mobile }) };
+        localStorage.setItem("adminUser", JSON.stringify(currentAdmin));
+        loadAdmin();
+
+        document.getElementById("profileCurrentPassword").value = "";
+        document.getElementById("profileNewPassword").value = "";
+        document.getElementById("profileConfirmPassword").value = "";
+        showToast(data.message || "Admin profile updated successfully.");
+    } catch (error) {
+        console.error("Save admin profile error:", error);
+        showToast(error.message || "Unable to update admin profile.", true);
+    } finally {
+        button.disabled = false;
+        button.textContent = "💾 Save Changes";
+    }
+}
+
+function resetAdminProfileForm() {
+    fillAdminProfileForm();
+    document.getElementById("profileCurrentPassword").value = "";
+    document.getElementById("profileNewPassword").value = "";
+    document.getElementById("profileConfirmPassword").value = "";
+}
+
 
 
 /* =====================================================
@@ -2316,7 +2491,6 @@ async function loadStudents() {
 
         populateStudentFilters();
 
-        populateNotificationStudents();
 
         displayStudents();
 
@@ -2326,6 +2500,7 @@ async function loadStudents() {
 
         loadReports();
 
+        return true;
 
     } catch(error) {
 
@@ -2336,6 +2511,7 @@ async function loadStudents() {
             true
         );
 
+        return false;
     }
 
 }
@@ -2350,6 +2526,7 @@ async function loadApplications() {
         if (!response.ok) {
             if (response.status === 404) {
                 applications = [];
+                populateApplicationFilters();
                 displayApplications([]);
                 return;
             }
@@ -2363,7 +2540,8 @@ async function loadApplications() {
             ? data
             : (data.applications || []);
 
-        displayApplications(applications);
+        populateApplicationFilters();
+        filterApplications();
 
     } catch (error) {
 
@@ -2371,13 +2549,14 @@ async function loadApplications() {
 
         applications = [];
 
+        populateApplicationFilters();
         displayApplications([]);
 
         const tbody = document.getElementById("applicationsTable");
         if (tbody) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="empty-state">
+                    <td colspan="7" class="empty-state">
                         Applications will appear here after a student applies.
                     </td>
                 </tr>
@@ -2403,7 +2582,7 @@ async function loadCompanies() {
 
     tbody.innerHTML = `
         <tr>
-            <td colspan="9"
+            <td colspan="6"
                 class="empty-state">
                 Loading companies...
             </td>
@@ -2464,7 +2643,7 @@ async function loadCompanies() {
 
         tbody.innerHTML = `
             <tr>
-                <td colspan="9"
+                <td colspan="6"
                     class="empty-state">
 
                     ❌ Unable to load companies.
@@ -2511,7 +2690,7 @@ function displayCompanies(
 
         tbody.innerHTML = `
             <tr>
-                <td colspan="9"
+                <td colspan="6"
                     class="empty-state">
 
                     No companies registered yet.
@@ -2532,11 +2711,6 @@ function displayCompanies(
             <tr>
 
                 <td>
-                    ${safe(company.id)}
-                </td>
-
-
-                <td>
 
                     <strong>
                         ${safe(company.companyName)}
@@ -2547,11 +2721,6 @@ function displayCompanies(
 
                 <td>
                     ${safe(company.email)}
-                </td>
-
-
-                <td>
-                    ${safe(company.username)}
                 </td>
 
 
@@ -2587,11 +2756,6 @@ function displayCompanies(
                         : "-"
                     }
 
-                </td>
-
-
-                <td>
-                    ${formatDate(company.createdAt)}
                 </td>
 
             </tr>
@@ -2827,10 +2991,6 @@ function displayRecentStudents() {
                 <tr>
 
                     <td>
-                        ${safe(student.studentId)}
-                    </td>
-
-                    <td>
                         ${safe(student.fullName)}
                     </td>
 
@@ -2892,7 +3052,7 @@ function displayStudents(
 
         tbody.innerHTML = `
             <tr>
-                <td colspan="9"
+                <td colspan="7"
                     class="empty-state">
 
                     No students found.
@@ -2911,14 +3071,6 @@ function displayStudents(
         tbody.innerHTML += `
 
             <tr>
-
-                <td>
-                    ${safe(student.id)}
-                </td>
-
-                <td>
-                    ${safe(student.studentId)}
-                </td>
 
                 <td>
                     ${safe(student.fullName)}
@@ -2941,7 +3093,7 @@ function displayStudents(
                 </td>
 
                 <td>
-                    ${safe(student.cgpa)}
+                    ${safe(getStudentCgpa(student))}
                 </td>
 
                 <td>
@@ -2971,6 +3123,73 @@ function displayStudents(
 }
 
 
+function getApplicationFilterValue(application, field) {
+    if (!application) return "";
+
+    const fieldKeys = {
+        department: ["department", "department_name", "departmentName"],
+        company: ["companyName", "company_name", "company", "companyname"],
+        jobTitle: ["jobTitle", "job_title", "position", "jobPosition"],
+        jobType: ["jobType", "job_type", "type"]
+    };
+
+    const keys = fieldKeys[field] || [];
+    for (const key of keys) {
+        const value = application[key];
+        if (value !== null && value !== undefined && String(value).trim() !== "") {
+            return String(value).trim();
+        }
+    }
+    return "";
+}
+
+function populateApplicationFilters() {
+    const definitions = [
+        { id: "applicationDepartmentFilter", label: "All Departments", field: "department" },
+        { id: "applicationCompanyFilter", label: "All Companies", field: "company" },
+        { id: "applicationJobTitleFilter", label: "All Job Titles", field: "jobTitle" },
+        { id: "applicationJobTypeFilter", label: "All Job Types", field: "jobType" }
+    ];
+
+    definitions.forEach(definition => {
+        const select = document.getElementById(definition.id);
+        if (!select) return;
+
+        const previousValue = select.value;
+        const values = [...new Set(
+            applications
+                .map(application => getApplicationFilterValue(application, definition.field))
+                .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+
+        select.innerHTML = `<option value="">${definition.label}</option>` +
+            values.map(value => `<option value="${safe(value)}">${safe(value)}</option>`).join("");
+
+        if (values.includes(previousValue)) {
+            select.value = previousValue;
+        }
+    });
+}
+
+function filterApplications() {
+    const department = document.getElementById("applicationDepartmentFilter")?.value || "";
+    const company = document.getElementById("applicationCompanyFilter")?.value || "";
+    const jobTitle = document.getElementById("applicationJobTitleFilter")?.value || "";
+    const jobType = document.getElementById("applicationJobTypeFilter")?.value || "";
+
+    const normalize = value => String(value ?? "").trim().toLocaleLowerCase();
+
+    const filtered = applications.filter(application =>
+        (!department || normalize(getApplicationFilterValue(application, "department")) === normalize(department)) &&
+        (!company || normalize(getApplicationFilterValue(application, "company")) === normalize(company)) &&
+        (!jobTitle || normalize(getApplicationFilterValue(application, "jobTitle")) === normalize(jobTitle)) &&
+        (!jobType || normalize(getApplicationFilterValue(application, "jobType")) === normalize(jobType))
+    );
+
+    displayApplications(filtered);
+}
+
+
 function displayApplications(data = applications) {
 
     const tbody = document.getElementById("applicationsTable");
@@ -2982,25 +3201,24 @@ function displayApplications(data = applications) {
     if (!data.length) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="empty-state">No applications found.</td>
+                <td colspan="7" class="empty-state">No applications found.</td>
             </tr>
         `;
         return;
     }
 
     data.forEach(application => {
-        const studentCode = application.studentCode || application.studentId || application.student?.studentId || "-";
-        const studentName = application.fullName || application.studentName || "-";
-        const department = application.department || "-";
-        const companyName = application.companyName || "-";
-        const jobTitle = application.jobTitle || "-";
-        const jobType = application.jobType || "-";
-        const status = application.applicationStatus || "Applied";
-        const date = application.appliedAt || application.applicationDate || application.createdAt || "-";
+        const studentName = application.fullName || application.studentName || application.student_name || "-";
+        const department = application.department || application.department_name || "-";
+        const companyName = application.companyName || application.company_name || "-";
+        const jobTitle = application.jobTitle || application.job_title || "-";
+        const jobType = application.jobType || application.job_type || "-";
+        const status = application.applicationStatus || application.application_status || application.status || "Applied";
+        const rawDate = application.appliedAt || application.applied_at || application.applicationDate || application.application_date || application.createdAt || application.created_at;
+        const date = rawDate ? new Date(rawDate).toLocaleDateString("en-CA") : "Not recorded";
 
         tbody.innerHTML += `
             <tr>
-                <td>${safe(studentCode)}</td>
                 <td>${safe(studentName)}</td>
                 <td>${safe(department)}</td>
                 <td>${safe(companyName)}</td>
@@ -3141,7 +3359,7 @@ function filterStudents() {
             const genderMatch =
                 !gender ||
                 String(
-                    student.gender || ""
+                    getStudentGender(student) || ""
                 )
                 .toLowerCase()
                 === gender;
@@ -3182,671 +3400,533 @@ function filterStudents() {
 
 
 /* =====================================================
-   PLACEMENTS
+   PLACEMENT DRIVE APPROVAL
 ===================================================== */
 
-function displayPlacements() {
+async function loadPendingPlacementDrives() {
 
     const tbody =
         document.getElementById(
-            "placementTable"
+            "pendingPlacementDrivesTable"
         );
 
-
-    tbody.innerHTML = "";
-
-
-    const placed =
-        students.filter(
-            isPlaced
-        );
-
-
-    if (!placed.length) {
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6"
-                    class="empty-state">
-
-                    No placed students found.
-
-                </td>
-            </tr>
-        `;
-
+    if (!tbody) {
         return;
-
     }
 
-
-    placed.forEach(student => {
-
-        tbody.innerHTML += `
-
-            <tr>
-
-                <td>
-                    ${safe(student.studentId)}
-                </td>
-
-                <td>
-                    ${safe(student.fullName)}
-                </td>
-
-                <td>
-                    ${safe(student.department)}
-                </td>
-
-                <td>
-                    ${safe(
-                        student.placedCompany
-                    )}
-                </td>
-
-                <td>
-                    ${formatPackage(
-                        student.packageOffered
-                    )}
-                </td>
-
-                <td>
-
-                    <span class="badge badge-placed">
-                        Placed
-                    </span>
-
-                </td>
-
-            </tr>
-
-        `;
-
-    });
-
-}
-
-
-/* =====================================================
-   NOTIFICATION STUDENTS
-===================================================== */
-
-function populateNotificationStudents() {
-
-    const select =
-        document.getElementById(
-            "notificationStudent"
-        );
-
-
-    select.innerHTML = `
-        <option value="">
-            Select student
-        </option>
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="8" class="empty-state">
+                Loading pending placement drives...
+            </td>
+        </tr>
     `;
-
-
-    students.forEach(student => {
-
-        select.innerHTML += `
-
-            <option value="${safe(student.id)}">
-
-                ${safe(student.studentId)}
-                -
-                ${safe(student.fullName)}
-
-            </option>
-
-        `;
-
-    });
-
-}
-
-
-/* =====================================================
-   SELECTED STUDENT
-===================================================== */
-
-function loadSelectedStudent() {
-
-    const id =
-        document.getElementById(
-            "notificationStudent"
-        ).value;
-
-
-    const student =
-        students.find(
-            s =>
-                String(s.id)
-                ===
-                String(id)
-        );
-
-
-    if (!student) {
-
-        document.getElementById(
-            "notificationEmail"
-        ).value = "";
-
-
-        document.getElementById(
-            "notificationMobile"
-        ).value = "";
-
-
-        updatePreview();
-
-        return;
-
-    }
-
-
-    document.getElementById(
-        "notificationEmail"
-    ).value =
-        student.email || "";
-
-
-    document.getElementById(
-        "notificationMobile"
-    ).value =
-        student.mobile || "";
-
-
-    updatePreview();
-
-}
-
-
-/* =====================================================
-   NOTIFICATION PREVIEW
-===================================================== */
-
-function updatePreview() {
-
-    const select =
-        document.getElementById(
-            "notificationStudent"
-        );
-
-
-    const student =
-        students.find(
-            s =>
-                String(s.id)
-                ===
-                String(select.value)
-        );
-
-
-    document.getElementById(
-        "previewStudent"
-    ).textContent =
-
-        student
-        ? `${student.fullName} (${student.studentId})`
-        : "-";
-
-
-    document.getElementById(
-        "previewTitle"
-    ).textContent =
-
-        document.getElementById(
-            "notificationTitle"
-        ).value
-        || "-";
-
-
-    document.getElementById(
-        "previewMessage"
-    ).textContent =
-
-        document.getElementById(
-            "notificationMessage"
-        ).value
-        || "-";
-
-}
-
-
-document.addEventListener(
-    "input",
-    function(event) {
-
-        if (
-            event.target.id ===
-            "notificationTitle"
-            ||
-            event.target.id ===
-            "notificationMessage"
-        ) {
-
-            updatePreview();
-
-        }
-
-    }
-);
-
-
-/* =====================================================
-   SEND NOTIFICATION
-===================================================== */
-
-async function sendNotification(event) {
-
-    event.preventDefault();
-
-
-    const studentId =
-        document.getElementById(
-            "notificationStudent"
-        ).value;
-
-
-    const title =
-        document.getElementById(
-            "notificationTitle"
-        ).value
-        .trim();
-
-
-    const message =
-        document.getElementById(
-            "notificationMessage"
-        ).value
-        .trim();
-
-
-    const sendEmail =
-        document.getElementById(
-            "sendEmail"
-        ).checked;
-
-
-    const sendMobile =
-        document.getElementById(
-            "sendMobile"
-        ).checked;
-
-
-    if (!studentId) {
-
-        showToast(
-            "Please select a student.",
-            true
-        );
-
-        return;
-
-    }
-
-
-    if (!title || !message) {
-
-        showToast(
-            "Title and message are required.",
-            true
-        );
-
-        return;
-
-    }
-
-
-    if (!sendEmail && !sendMobile) {
-
-        showToast(
-            "Select Email or Mobile.",
-            true
-        );
-
-        return;
-
-    }
-
-
-    const student =
-        students.find(
-            s =>
-                String(s.id)
-                ===
-                String(studentId)
-        );
-
-
-    if (!student) {
-
-        showToast(
-            "Student not found.",
-            true
-        );
-
-        return;
-
-    }
-
 
     try {
 
         const response =
             await fetch(
-                API_URL +
-                "/notifications/send",
+                API_URL + "/admin/placement-drives/pending"
+            );
+
+        const data =
+            await response.json().catch(() => []);
+
+        if (!response.ok) {
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Unable to load pending placement drives"
+            );
+        }
+
+        const drives =
+            Array.isArray(data)
+                ? data
+                : (data.placementDrives || data.drives || []);
+
+        tbody.innerHTML = "";
+
+        if (!drives.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        No pending placement drives.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        drives.forEach(drive => {
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${safe(drive.companyName || "-")}</strong></td>
+                    <td>${safe(drive.jobTitle || "-")}</td>
+                    <td>${safe(drive.jobType || "-")}</td>
+                    <td>${safe(drive.drive_Date || drive.driveDate || "-")}</td>
+                    <td>${safe(drive.package_offered || drive.packageOffered || "-")}</td>
+                    <td>${safe(drive.application_deadline || drive.applicationDeadline || "-")}</td>
+                    <td><span class="badge badge-pending">${safe(drive.approval_status || "PENDING")}</span></td>
+                    <td>
+                        <button
+                            class="btn btn-success"
+                            onclick="approvePlacementDrive(${Number(drive.drive_id)})">
+                            ✓ Approve
+                        </button>
+                        <button
+                            class="btn btn-danger"
+                            onclick="rejectPlacementDrive(${Number(drive.drive_id)})">
+                            ✕ Reject
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Pending placement drives API error:",
+            error
+        );
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty-state">
+                    ❌ Unable to load pending placement drives.<br><br>
+                    ${safe(error.message || "Backend connection failed.")}
+                </td>
+            </tr>
+        `;
+
+        showToast(
+            "Unable to load pending placement drives.",
+            true
+        );
+    }
+}
+
+
+async function approvePlacementDrive(driveId) {
+
+    if (!confirm("Approve this placement drive?")) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                API_URL + "/placement-drives/" + driveId + "/approve",
                 {
-
-                    method:"POST",
-
-                    headers:{
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:JSON.stringify({
-
-                        studentId:
-                            student.studentId,
-
-                        title:title,
-
-                        message:message,
-
-                        sendEmail:
-                            sendEmail,
-
-                        sendMobile:
-                            sendMobile
-
-                    })
-
+                    method: "PUT"
                 }
             );
 
-
         const data =
-            await response.json();
+            await response.json().catch(() => ({}));
 
-
-        if (!response.ok) {
-
+        if (!response.ok || data.error) {
             throw new Error(
                 data.message ||
-                "Notification failed"
+                data.error ||
+                "Unable to approve placement drive"
             );
-
         }
 
-
         showToast(
-            "✅ Notification saved successfully."
+            data.message ||
+            "Placement drive approved successfully."
         );
 
+        await loadPendingPlacementDrives();
 
-        resetNotificationForm();
+    } catch (error) {
 
-        loadNotificationHistory();
-
-
-    } catch(error) {
-
-        console.error(error);
+        console.error(
+            "Approve placement drive error:",
+            error
+        );
 
         showToast(
-            "❌ " + error.message,
+            error.message ||
+            "Unable to approve placement drive.",
             true
         );
-
     }
-
 }
 
 
-/* =====================================================
-   RESET NOTIFICATION
-===================================================== */
+async function rejectPlacementDrive(driveId) {
 
-function resetNotificationForm() {
-
-    document.getElementById(
-        "notificationForm"
-    ).reset();
-
-
-    document.getElementById(
-        "notificationEmail"
-    ).value = "";
-
-
-    document.getElementById(
-        "notificationMobile"
-    ).value = "";
-
-
-    document.getElementById(
-        "previewStudent"
-    ).textContent = "-";
-
-
-    document.getElementById(
-        "previewTitle"
-    ).textContent = "-";
-
-
-    document.getElementById(
-        "previewMessage"
-    ).textContent = "-";
-
-}
-
-
-/* =====================================================
-   NOTIFICATION HISTORY
-===================================================== */
-
-async function loadNotificationHistory() {
-
-    const tbody =
-        document.getElementById(
-            "notificationHistoryTable"
-        );
-
+    if (!confirm("Reject this placement drive?")) {
+        return;
+    }
 
     try {
 
         const response =
             await fetch(
-                API_URL +
-                "/notifications"
+                API_URL + "/placement-drives/" + driveId + "/reject",
+                {
+                    method: "PUT"
+                }
             );
-
 
         const data =
-            await response.json();
+            await response.json().catch(() => ({}));
 
-
-        if (!response.ok) {
-
+        if (!response.ok || data.error) {
             throw new Error(
                 data.message ||
-                "Unable to load notifications"
+                data.error ||
+                "Unable to reject placement drive"
             );
-
         }
 
+        showToast(
+            data.message ||
+            "Placement drive rejected successfully."
+        );
 
-        notifications =
-            Array.isArray(data)
+        await loadPendingPlacementDrives();
+
+    } catch (error) {
+
+        console.error(
+            "Reject placement drive error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Unable to reject placement drive.",
+            true
+        );
+    }
+}
+
+
+/* =====================================================
+   APPROVED PLACEMENT DRIVES / REMINDERS
+===================================================== */
+
+async function loadApprovedPlacementDrives() {
+
+    const tbody = document.getElementById(
+        "approvedPlacementDrivesTable"
+    );
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="empty-state">
+                Loading approved placement drives...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/placement-drives"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message ||
+                "Unable to load approved placement drives"
+            );
+        }
+
+        const drives = Array.isArray(data)
             ? data
-            : (data.notifications || []);
+            : (data.placementDrives || data.drives || []);
+
+        if (!drives.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No approved placement drives found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tbody.innerHTML = drives.map(drive => `
+            <tr>
+                <td>${safe(drive.companyName || "-")}</td>
+                <td>${safe(drive.jobTitle || "-")}</td>
+                <td>${safe(drive.drive_Date || "-")}</td>
+                <td>${formatPackage(drive.package_offered)}</td>
+                <td>${safe(drive.application_deadline || "-")}</td>
+                <td>
+                    <span class="badge badge-placed">
+                        APPROVED
+                    </span>
+                </td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+
+        console.error(
+            "Approved placement drives error:",
+            error
+        );
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-state">
+                    ❌ Unable to load approved placement drives.<br><br>
+                    ${safe(error.message || "Unknown error")}
+                </td>
+            </tr>
+        `;
+    }
+}
 
 
-        displayNotificationHistory();
+async function sendDriveReminder(driveId) {
 
+    if (!driveId) {
+        alert("Invalid placement drive.");
+        return;
+    }
 
-    } catch(error) {
+    const confirmed = confirm(
+        "Send reminder to all students who applied for this drive?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_URL +
+            "/placement-drives/" +
+            encodeURIComponent(driveId) +
+            "/remind-applicants",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message ||
+                "Failed to send reminder"
+            );
+        }
+
+        alert(
+            "🔔 Reminder sent to " +
+            data.count +
+            " student(s)."
+        );
+
+    } catch (error) {
 
         console.error(error);
 
-
-        tbody.innerHTML = `
-            <tr>
-
-                <td colspan="9"
-                    class="empty-state">
-
-                    ❌ Unable to load notification history.
-
-                </td>
-
-            </tr>
-        `;
-
+        alert(
+            error.message ||
+            "Failed to send reminder"
+        );
     }
-
 }
 
 
 /* =====================================================
-   DISPLAY NOTIFICATION HISTORY
+   PLACEMENTS
 ===================================================== */
 
-function displayNotificationHistory() {
+function getPlacedStudentJobTitle(student) {
+    const studentDbId = String(student.id ?? student.studentDbId ?? "");
+    const placedCompany = String(student.placedCompany || "").trim().toLowerCase();
 
-    const tbody =
-        document.getElementById(
-            "notificationHistoryTable"
+    // The students API contains placement/company details. The job title is
+    // obtained from the student's selected application for that company.
+    const matchingApplications = applications.filter(application => {
+        const applicationStudentDbId = String(
+            application.student_id ?? application.studentDbId ?? application.student_db_id ?? ""
         );
+        const applicationCompany = String(
+            application.companyName ?? application.company_name ?? ""
+        ).trim().toLowerCase();
+        const sameStudent = studentDbId && applicationStudentDbId === studentDbId;
+        const sameCompany = !placedCompany || applicationCompany === placedCompany;
+        return sameStudent && sameCompany;
+    });
 
+    const selectedApplications = matchingApplications.filter(application => {
+        const status = String(
+            application.applicationStatus ?? application.application_status ?? application.status ?? ""
+        ).trim().toLowerCase();
+        return status === "selected" || status === "placed";
+    });
+
+    const candidates = selectedApplications.length
+        ? selectedApplications
+        : matchingApplications;
+
+    candidates.sort((a, b) =>
+        Number(b.application_id ?? b.applicationId ?? 0) -
+        Number(a.application_id ?? a.applicationId ?? 0)
+    );
+
+    const application = candidates[0];
+    const title = application
+        ? (application.jobTitle ?? application.job_title ?? application.position ?? "")
+        : (student.placedJobTitle ?? student.jobTitle ?? student.job_title ?? "");
+
+    return String(title || "-").trim() || "-";
+}
+
+function populatePlacedStudentFilters(placedStudents) {
+    const filterDefinitions = [
+        {
+            id: "placedDepartmentFilter",
+            firstLabel: "All Departments",
+            values: placedStudents.map(student => student.department)
+        },
+        {
+            id: "placedCompanyFilter",
+            firstLabel: "All Companies",
+            values: placedStudents.map(student => student.placedCompany)
+        },
+        {
+            id: "placedJobTitleFilter",
+            firstLabel: "All Job Titles",
+            values: placedStudents.map(student => student.placedJobTitleForFilter)
+        }
+    ];
+
+    filterDefinitions.forEach(definition => {
+        const select = document.getElementById(definition.id);
+        if (!select) return;
+
+        const previousValue = select.value;
+        const values = [...new Set(
+            definition.values
+                .map(value => String(value ?? "").trim() || "-")
+        )].sort((a, b) => a.localeCompare(b));
+
+        select.innerHTML = `<option value="">${definition.firstLabel}</option>` +
+            values.map(value => {
+                const label = value === "-" ? "Not available" : value;
+                return `<option value="${safe(value)}">${safe(label)}</option>`;
+            }).join("");
+
+        if (values.includes(previousValue)) {
+            select.value = previousValue;
+        }
+    });
+}
+
+function filterPlacedStudents() {
+    const department = document.getElementById("placedDepartmentFilter")?.value || "";
+    const company = document.getElementById("placedCompanyFilter")?.value || "";
+    const jobTitle = document.getElementById("placedJobTitleFilter")?.value || "";
+    const search = (document.getElementById("placedStudentSearch")?.value || "")
+        .trim().toLowerCase();
+
+    const placed = students
+        .filter(isPlaced)
+        .map(student => ({
+            ...student,
+            placedJobTitleForFilter: getPlacedStudentJobTitle(student)
+        }));
+
+    const filtered = placed.filter(student => {
+        const studentDepartment = String(student.department || "-").trim();
+        const studentCompany = String(student.placedCompany || "-").trim();
+        const studentJobTitle = student.placedJobTitleForFilter;
+        const name = String(student.fullName || "").toLowerCase();
+
+        return (!department || studentDepartment === department) &&
+            (!company || studentCompany === company) &&
+            (!jobTitle || studentJobTitle === jobTitle) &&
+            (!search || name.includes(search));
+    });
+
+    renderPlacedStudents(filtered, placed.length);
+}
+
+function renderPlacedStudents(placedStudents, totalPlaced) {
+    const tbody = document.getElementById("placementTable");
+    if (!tbody) return;
 
     tbody.innerHTML = "";
 
-
-    if (!notifications.length) {
-
+    if (!totalPlaced) {
         tbody.innerHTML = `
             <tr>
-
-                <td colspan="9"
-                    class="empty-state">
-
-                    No notifications found.
-
+                <td colspan="6" class="empty-state">
+                    No placed students found.
                 </td>
-
             </tr>
         `;
-
-
-        updateNotificationCount();
-
         return;
-
     }
 
-
-    notifications.forEach(notification => {
-
-        tbody.innerHTML += `
-
+    if (!placedStudents.length) {
+        tbody.innerHTML = `
             <tr>
-
-                <td>
-                    ${safe(notification.id)}
+                <td colspan="6" class="empty-state">
+                    No placed students match the selected filters.
                 </td>
-
-                <td>
-                    ${safe(notification.studentName)}
-                </td>
-
-                <td>
-                    ${safe(notification.email)}
-                </td>
-
-                <td>
-                    ${safe(notification.mobile)}
-                </td>
-
-                <td>
-                    ${safe(notification.title)}
-                </td>
-
-                <td>
-                    <span class="badge badge-pending">
-                        ${safe(
-                            notification.emailStatus
-                            || "pending"
-                        )}
-                    </span>
-                </td>
-
-                <td>
-                    <span class="badge badge-pending">
-                        ${safe(
-                            notification.mobileStatus
-                            || "pending"
-                        )}
-                    </span>
-                </td>
-
-                <td>
-                    <span class="badge badge-pending">
-                        ${safe(
-                            notification.overallStatus
-                            || "pending"
-                        )}
-                    </span>
-                </td>
-
-                <td>
-                    ${formatDate(
-                        notification.createdAt
-                    )}
-                </td>
-
             </tr>
-
         `;
+        return;
+    }
 
+    placedStudents.forEach(student => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${safe(student.fullName)}</td>
+                <td>${safe(student.department)}</td>
+                <td>${safe(student.placedCompany)}</td>
+                <td>${safe(student.placedJobTitleForFilter)}</td>
+                <td>${formatPackage(student.packageOffered)}</td>
+                <td><span class="badge badge-placed">Placed</span></td>
+            </tr>
+        `;
     });
-
-
-    updateNotificationCount();
-
 }
 
+function displayPlacements() {
+    const placed = students
+        .filter(isPlaced)
+        .map(student => ({
+            ...student,
+            placedJobTitleForFilter: getPlacedStudentJobTitle(student)
+        }));
 
-/* =====================================================
-   NOTIFICATION COUNT
-===================================================== */
+    populatePlacedStudentFilters(placed);
 
-function updateNotificationCount() {
+    const tbody = document.getElementById("placementTable");
+    if (!tbody) return;
 
-    const count =
-        document.getElementById(
-            "notificationCount"
-        );
-
-
-    if (notifications.length > 0) {
-
-        count.textContent =
-            notifications.length;
-
-        count.style.display =
-            "flex";
-
-    } else {
-
-        count.style.display =
-            "none";
-
-    }
-
+    renderPlacedStudents(placed, placed.length);
 }
 
 
@@ -3963,6 +4043,8 @@ function loadReports() {
     createGenderReport();
 
     createCompleteReport();
+
+    createNotPlacedReport();
 
     populateReportFilters();
 
@@ -4302,7 +4384,7 @@ function createGenderReport() {
     students.forEach(student => {
 
         const gender =
-            student.gender ||
+            getStudentGender(student) ||
             "Not Specified";
 
 
@@ -4415,10 +4497,6 @@ function createCompleteReport() {
             <tr>
 
                 <td>
-                    ${safe(student.studentId)}
-                </td>
-
-                <td>
                     ${safe(student.fullName)}
                 </td>
 
@@ -4427,11 +4505,11 @@ function createCompleteReport() {
                 </td>
 
                 <td>
-                    ${safe(student.gender)}
+                    ${safe(getStudentGender(student))}
                 </td>
 
                 <td>
-                    ${safe(student.cgpa)}
+                    ${safe(getStudentCgpa(student))}
                 </td>
 
                 <td>
@@ -4473,6 +4551,42 @@ function createCompleteReport() {
 }
 
 
+function createNotPlacedReport() {
+    const tbody = document.getElementById("notPlacedStudentsReportTable");
+    const countElement = document.getElementById("notPlacedReportCount");
+    if (!tbody) return;
+
+    const notPlacedStudents = students.filter(student => !isPlaced(student));
+
+    if (countElement) {
+        countElement.textContent = notPlacedStudents.length;
+    }
+
+    if (!notPlacedStudents.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    All students are placed. No not placed students found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = notPlacedStudents.map(student => `
+        <tr>
+            <td>${safe(student.fullName)}</td>
+            <td>${safe(student.email)}</td>
+            <td>${safe(student.mobile)}</td>
+            <td>${safe(student.department)}</td>
+            <td>${safe(student.course)}</td>
+            <td>${safe(getStudentGender(student))}</td>
+            <td>${safe(getStudentCgpa(student))}</td>
+        </tr>
+    `).join("");
+}
+
+
 function populateReportFilters() {
 
     const addOptions = (selectId, values, label) => {
@@ -4509,31 +4623,115 @@ function populateReportFilters() {
 
     addOptions(
         "genderReportFilter",
-        students.map(student => student.gender || "Not Specified"),
+        students.map(student => getStudentGender(student) || "Not Specified"),
         "All Genders"
     );
-
-    const completeReportFilter = document.getElementById("completeReportFilter");
-
-    if (completeReportFilter) {
-        completeReportFilter.innerHTML = `
-            <option value="all">All Students</option>
-            <option value="placed">Placed</option>
-            <option value="not-placed">Not Placed</option>
-        `;
-    }
 
 }
 
 
-function filterReportTables() {
+function sortReportTableRows(tableId, columnIndex, direction = "desc") {
+    const tbody = document.getElementById(tableId);
+    if (!tbody) return;
 
+    const rows = Array.from(tbody.querySelectorAll("tr"))
+        .filter(row => row.children.length > columnIndex);
+
+    rows.sort((rowA, rowB) => {
+        const valueA = parseFloat(String(rowA.children[columnIndex].textContent || "").replace(/[^0-9.-]/g, "")) || 0;
+        const valueB = parseFloat(String(rowB.children[columnIndex].textContent || "").replace(/[^0-9.-]/g, "")) || 0;
+        return direction === "asc" ? valueA - valueB : valueB - valueA;
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+function scrollToReportTable(tableId) {
+    const table = document.getElementById(tableId);
+    const target = table ? (table.closest(".panel") || table) : null;
+    if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function openReportMetric(metric) {
+    const reportsSection = document.getElementById("reports");
+    if (reportsSection && !reportsSection.classList.contains("active")) {
+        showSection("reports");
+    }
+
+    const completeSearch = document.getElementById("completeReportSearch");
+    const yearSearch = document.getElementById("yearReportSearch");
+    const yearFilter = document.getElementById("yearReportFilter");
+    const companySearch = document.getElementById("companyReportSearch");
+    const companyFilter = document.getElementById("companyReportFilter");
+
+    if (metric === "notPlacedStudents") {
+        const notPlacedSearch = document.getElementById("notPlacedReportSearch");
+        if (notPlacedSearch) notPlacedSearch.value = "";
+        filterReportTables();
+        scrollToReportTable("notPlacedStudentsReportTable");
+        return;
+    }
+
+    if (metric === "totalStudents" || metric === "placedStudents") {
+        if (completeSearch) completeSearch.value = "";
+        completeReportStatusFocus = metric === "placedStudents" ? "placed" : "all";
+
+        filterReportTables();
+        scrollToReportTable("completeReportTable");
+        return;
+    }
+
+    if (metric === "placementRate") {
+        if (yearSearch) yearSearch.value = "";
+        if (yearFilter) yearFilter.value = "all";
+        filterReportTables();
+        sortReportTableRows("yearReportTable", 4, "desc");
+        scrollToReportTable("yearReportTable");
+        return;
+    }
+
+    if (metric === "highestPackage") {
+        if (completeSearch) completeSearch.value = "";
+        completeReportStatusFocus = "placed";
+        filterReportTables();
+        sortReportTableRows("completeReportTable", 6, "desc");
+        scrollToReportTable("completeReportTable");
+        return;
+    }
+
+    if (metric === "averagePackage") {
+        if (companySearch) companySearch.value = "";
+        if (companyFilter) companyFilter.value = "all";
+        filterReportTables();
+        sortReportTableRows("companyReportTable", 2, "desc");
+        scrollToReportTable("companyReportTable");
+    }
+}
+
+
+function resetCompleteReportStatusFocus() {
+    completeReportStatusFocus = "all";
+    filterReportTables();
+}
+
+
+function normalizeReportFilterValue(value) {
+    return String(value == null ? "" : value)
+        .normalize("NFKC")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLocaleLowerCase();
+}
+
+function filterReportTables() {
     const tableConfigs = [
         {
             searchId: "yearReportSearch",
             filterId: "yearReportFilter",
             tableId: "yearReportTable",
-            columns: [0],
+            searchColumns: [0],
             filterColumn: 0,
             filterMode: "exact"
         },
@@ -4541,7 +4739,7 @@ function filterReportTables() {
             searchId: "departmentReportSearch",
             filterId: "departmentReportFilter",
             tableId: "departmentReportTable",
-            columns: [0],
+            searchColumns: [0],
             filterColumn: 0,
             filterMode: "exact"
         },
@@ -4549,7 +4747,7 @@ function filterReportTables() {
             searchId: "companyReportSearch",
             filterId: "companyReportFilter",
             tableId: "companyReportTable",
-            columns: [0],
+            searchColumns: [0],
             filterColumn: 0,
             filterMode: "exact"
         },
@@ -4557,56 +4755,78 @@ function filterReportTables() {
             searchId: "genderReportSearch",
             filterId: "genderReportFilter",
             tableId: "genderReportTable",
-            columns: [0],
+            searchColumns: [0],
             filterColumn: 0,
             filterMode: "exact"
         },
         {
             searchId: "completeReportSearch",
-            filterId: "completeReportFilter",
+            filterId: null,
             tableId: "completeReportTable",
-            columns: [0, 1, 2, 3, 6],
-            filterColumn: 5,
-            filterMode: "status"
+            searchColumns: [0, 1, 2, 3, 4, 5, 6],
+            filterColumn: null,
+            filterMode: "none"
+        },
+        {
+            searchId: "notPlacedReportSearch",
+            filterId: null,
+            tableId: "notPlacedStudentsReportTable",
+            searchColumns: [0, 1, 2, 3, 4, 5, 6],
+            filterColumn: null,
+            filterMode: "none"
         }
     ];
 
-    tableConfigs.forEach(({ searchId, filterId, tableId, columns, filterColumn, filterMode }) => {
-        const input = document.getElementById(searchId);
-        const filterSelect = document.getElementById(filterId);
-        const table = document.getElementById(tableId);
+    tableConfigs.forEach(config => {
+        const input = document.getElementById(config.searchId);
+        const filterSelect = config.filterId
+            ? document.getElementById(config.filterId)
+            : null;
+        const table = document.getElementById(config.tableId);
 
         if (!table) return;
 
-        const query = input ? input.value.trim().toLowerCase() : "";
-        const selectedValue = filterSelect ? filterSelect.value.trim().toLowerCase() : "all";
+        const query = normalizeReportFilterValue(input ? input.value : "");
+        const selectedValue = filterSelect
+            ? normalizeReportFilterValue(filterSelect.value)
+            : "all";
         const rows = Array.from(table.querySelectorAll("tr"));
 
         rows.forEach(row => {
             const cells = Array.from(row.children);
 
-            const matchesQuery = !query || cells.some((cell, index) => {
-                if (!columns.includes(index)) return false;
-                return String(cell.textContent || "").toLowerCase().includes(query);
-            });
-
-            let matchesFilter = true;
-
-            if (filterSelect && selectedValue !== "all") {
-                const cellText = String(cells[filterColumn]?.textContent || "").trim().toLowerCase();
-
-                if (filterMode === "status") {
-                    const statusValue = selectedValue.replace("-", " ");
-                    matchesFilter = cellText.includes(statusValue);
-                } else {
-                    matchesFilter = cellText === selectedValue;
-                }
+            // Keep an informational/empty-state row visible when there are no data rows.
+            const isEmptyStateRow = row.classList.contains("empty-state") ||
+                (cells.length === 1 && Number(cells[0].colSpan || 1) > 1);
+            if (isEmptyStateRow) {
+                row.style.display = query || (selectedValue && selectedValue !== "all")
+                    ? "none"
+                    : "";
+                return;
             }
 
-            row.style.display = matchesQuery && matchesFilter ? "" : "none";
+            const matchesSearch = !query || config.searchColumns.some(columnIndex => {
+                const cell = cells[columnIndex];
+                return cell && normalizeReportFilterValue(cell.textContent).includes(query);
+            });
+
+            let matchesDropdown = true;
+            if (config.filterMode === "exact" && selectedValue !== "" && selectedValue !== "all") {
+                const filterCell = cells[config.filterColumn];
+                matchesDropdown = !!filterCell &&
+                    normalizeReportFilterValue(filterCell.textContent) === selectedValue;
+            }
+
+            // The dashboard's Placed metric shortcut temporarily narrows the complete report.
+            let matchesMetricFocus = true;
+            if (config.tableId === "completeReportTable" && completeReportStatusFocus === "placed") {
+                const statusText = normalizeReportFilterValue(cells[4] ? cells[4].textContent : "");
+                matchesMetricFocus = statusText.includes("placed") && !statusText.includes("not placed");
+            }
+
+            row.style.display = matchesSearch && matchesDropdown && matchesMetricFocus ? "" : "none";
         });
     });
-
 }
 
 
@@ -4843,7 +5063,7 @@ function createGenderChart() {
         .forEach(student => {
 
             const gender =
-                student.gender ||
+                getStudentGender(student) ||
                 "Not Specified";
 
 
@@ -4914,6 +5134,39 @@ function isPlaced(student) {
         Boolean(student.placedCompany)
     );
 
+}
+
+
+function getStudentProfileValue(student, keys) {
+    const sources = [
+        student,
+        student?.studentProfile,
+        student?.student_profile,
+        student?.profile
+    ];
+
+    for (const source of sources) {
+        if (!source || typeof source !== "object") continue;
+
+        for (const key of keys) {
+            const value = source[key];
+            if (value !== null && value !== undefined && String(value).trim() !== "") {
+                return value;
+            }
+        }
+    }
+
+    return "-";
+}
+
+
+function getStudentGender(student) {
+    return getStudentProfileValue(student, ["gender", "profileGender", "profile_gender", "Gender"]);
+}
+
+
+function getStudentCgpa(student) {
+    return getStudentProfileValue(student, ["cgpa", "profileCgpa", "profile_cgpa", "CGPA"]);
 }
 
 
@@ -5049,6 +5302,149 @@ function formatDate(value) {
    NAVIGATION
 ===================================================== */
 
+/* =====================================================
+   COURSE & DEPARTMENT MANAGEMENT
+===================================================== */
+
+async function courseDepartmentRequest(path, options = {}) {
+    // Use the project's configured Spring Boot API only (port 5000).
+    // Do not fall back to port 8080: that server is a different app and causes CORS errors.
+    const url = API_URL + path;
+    let response;
+    try {
+        response = await fetch(url, {
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+    } catch (err) {
+        throw new Error('Cannot connect to the backend at ' + url + '. Start/restart the Spring Boot server on port 5000.');
+    }
+
+    const raw = await response.text();
+    let data = {};
+    try {
+        data = raw ? JSON.parse(raw) : {};
+    } catch {
+        throw new Error('Backend returned an invalid response (HTTP ' + response.status + '). Check the Spring Boot server.');
+    }
+    if (!response.ok || data.status === 'error') {
+        throw new Error(data.message || ('Request failed with HTTP ' + response.status + ' at ' + url + '. If this is 404, restart the updated Spring Boot backend.'));
+    }
+    return data;
+}
+
+async function loadCourseDepartmentManagement() {
+    const deptTable = document.getElementById('departmentManagementTable');
+    const courseTable = document.getElementById('courseManagementTable');
+    if (deptTable) deptTable.innerHTML = '<tr><td colspan="2" class="empty-state">Loading departments...</td></tr>';
+    if (courseTable) courseTable.innerHTML = '<tr><td colspan="3" class="empty-state">Loading courses...</td></tr>';
+    await Promise.all([loadDepartmentsForAdmin(), loadCoursesForAdmin()]);
+}
+
+async function loadDepartmentsForAdmin() {
+    const table = document.getElementById('departmentManagementTable');
+    const select = document.getElementById('newCourseDepartment');
+    try {
+        const data = await courseDepartmentRequest('/departments');
+        const departments = Array.isArray(data) ? data : (data.departments || data.data || []);
+        if (select) {
+            const oldValue = select.value;
+            select.innerHTML = '<option value="">Select Department</option>';
+            departments.forEach(d => {
+                const id = d.department_id ?? d.departmentId ?? d.id;
+                const name = d.department_name ?? d.departmentName ?? d.name;
+                if (id == null || name == null) return;
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+            if ([...select.options].some(o => o.value === oldValue)) select.value = oldValue;
+        }
+        if (table) {
+            table.innerHTML = departments.length ? departments.map(d => `
+                <tr><td>${safe(d.department_id ?? d.departmentId ?? d.id)}</td><td>${safe(d.department_name ?? d.departmentName ?? d.name)}</td></tr>
+            `).join('') : '<tr><td colspan="2" class="empty-state">No departments added yet. Use Add New Department above.</td></tr>';
+        }
+    } catch (error) {
+        console.error('Department API error:', error);
+        if (table) table.innerHTML = `<tr><td colspan="2" class="empty-state">❌ ${safe(error.message)}</td></tr>`;
+        if (select) select.innerHTML = '<option value="">Unable to load departments</option>';
+        showToast('Departments: ' + error.message, true);
+    }
+}
+
+async function loadCoursesForAdmin() {
+    const table = document.getElementById('courseManagementTable');
+    try {
+        const data = await courseDepartmentRequest('/courses');
+        const courses = Array.isArray(data) ? data : (data.courses || data.data || []);
+        if (!table) return;
+        table.innerHTML = courses.length ? courses.map(c => `
+            <tr>
+                <td>${safe(c.course_id ?? c.courseId ?? c.id)}</td>
+                <td>${safe(c.course_name ?? c.courseName ?? c.name)}</td>
+                <td>${safe(c.department_name ?? c.departmentName ?? c.department ?? '')}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="3" class="empty-state">No courses added yet. Add a department first, then add a course.</td></tr>';
+    } catch (error) {
+        console.error('Course API error:', error);
+        if (table) table.innerHTML = `<tr><td colspan="3" class="empty-state">❌ ${safe(error.message)}</td></tr>`;
+        showToast('Courses: ' + error.message, true);
+    }
+}
+
+async function addNewDepartment(event) {
+    event.preventDefault();
+    const input = document.getElementById('newDepartmentName');
+    const departmentName = input.value.trim();
+    if (!departmentName) return showToast('Please enter a department name.', true);
+    const button = event.submitter || event.target.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = 'Adding...'; }
+    try {
+        await courseDepartmentRequest('/departments', {
+            method: 'POST', body: JSON.stringify({ department_name: departmentName, departmentName })
+        });
+        input.value = '';
+        showToast('Department added successfully.');
+        await loadCourseDepartmentManagement();
+    } catch (error) {
+        console.error('Add department error:', error);
+        showToast(error.message || 'Unable to add department.', true);
+    } finally {
+        if (button) { button.disabled = false; button.textContent = '➕ Add Department'; }
+    }
+}
+
+async function addNewCourse(event) {
+    event.preventDefault();
+    const nameInput = document.getElementById('newCourseName');
+    const departmentSelect = document.getElementById('newCourseDepartment');
+    const courseName = nameInput.value.trim();
+    const departmentId = departmentSelect.value;
+    if (!courseName) return showToast('Please enter a course name.', true);
+    if (!departmentId) return showToast('Add/select a department first.', true);
+    const button = event.submitter || event.target.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = 'Adding...'; }
+    try {
+        await courseDepartmentRequest('/courses', {
+            method: 'POST', body: JSON.stringify({ course_name: courseName, courseName, department_id: Number(departmentId), departmentId: Number(departmentId) })
+        });
+        nameInput.value = '';
+        departmentSelect.value = '';
+        showToast('Course added successfully.');
+        await loadCourseDepartmentManagement();
+    } catch (error) {
+        console.error('Add course error:', error);
+        showToast(error.message || 'Unable to add course.', true);
+    } finally {
+        if (button) { button.disabled = false; button.textContent = '➕ Add Course'; }
+    }
+}
+
 function showSection(
     sectionId,
     button
@@ -5110,15 +5506,24 @@ function showSection(
 
     }
 
+    if (sectionId === "adminProfile") {
+        loadAdminProfile();
+    }
 
-    if (sectionId === "notifications") {
 
-        populateNotificationStudents();
+    if (sectionId === "placements") {
 
-        loadNotificationHistory();
+        loadPendingPlacementDrives();
+        loadApprovedPlacementDrives();
 
     }
 
+
+    if (sectionId === "courseDepartment") {
+
+        loadCourseDepartmentManagement();
+
+    }
 
     if (
         sectionId === "reports" &&
@@ -5198,172 +5603,164 @@ async function checkBackend() {
    PDF
 ===================================================== */
 
+function getReportTableParts(elementId) {
+    const target = document.getElementById(elementId);
+    if (!target) return null;
+
+    // Report buttons currently store the tbody ID in data-table-id.
+    // Resolve the containing table so headers and rows are both accessible.
+    const table = target.tagName === "TABLE" ? target : target.closest("table");
+    const tbody = target.tagName === "TBODY" ? target : table?.querySelector("tbody");
+    if (!table || !tbody) return null;
+
+    const headers = Array.from(table.querySelectorAll("thead th"))
+        .map(th => (th.textContent || "").replace(/\s+/g, " ").trim())
+        .filter(Boolean);
+
+    const rows = Array.from(tbody.querySelectorAll(":scope > tr"))
+        .filter(row => row.style.display !== "none")
+        // Ignore empty-state rows with a single colspan cell.
+        .filter(row => row.cells.length === headers.length && headers.length > 0)
+        .map(row => Array.from(row.cells).map(cell =>
+            (cell.textContent || "").replace(/\s+/g, " ").trim() || "-"
+        ));
+
+    return { table, tbody, headers, rows };
+}
+
+function escapeReportHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
 function downloadReportTable(tableId, title) {
-
-    const table = document.getElementById(tableId);
-
-    if (!table) {
-        showToast("Report table not found.", true);
+    const report = getReportTableParts(tableId);
+    if (!report) {
+        showToast("Report table or its columns could not be found.", true);
         return;
     }
 
-    const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.textContent.trim());
-    const body = Array.from(table.querySelectorAll("tbody tr"))
-        .filter(row => row.style.display !== "none")
-        .map(row => Array.from(row.children).map(cell => cell.textContent.trim()));
+    const { headers, rows } = report;
+    if (!headers.length || !rows.length) {
+        showToast("No visible report rows are available to export. Clear the filters or refresh the report.", true);
+        return;
+    }
 
-    if (!body.length) {
-        showToast("No rows available to export.", true);
+    if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+        showToast("PDF library is not loaded. Check your internet connection and refresh.", true);
         return;
     }
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF("landscape", "mm", "a4");
+    if (typeof doc.autoTable !== "function") {
+        showToast("PDF table plugin is not loaded. Refresh the page and try again.", true);
+        return;
+    }
 
     doc.setFontSize(16);
-    doc.text(title, 14, 16);
-    doc.setFontSize(10);
-    doc.text("Generated on: " + new Date().toLocaleString(), 14, 23);
-
+    doc.text(escapeReportHtml(title), 14, 16);
+    doc.setFontSize(9);
+    doc.text("VIVEKANAND COLLEGE PLACEMENT CELL", 14, 23);
+    doc.text("Generated on: " + new Date().toLocaleString(), 14, 29);
     doc.autoTable({
         head: [headers],
-        body: body,
-        startY: 30,
-        styles: { fontSize: 7 },
+        body: rows,
+        startY: 35,
+        styles: { fontSize: 7, cellPadding: 2, overflow: "linebreak" },
         headStyles: { fillColor: [11, 31, 58] },
+        alternateRowStyles: { fillColor: [247, 249, 252] },
         margin: { left: 10, right: 10 }
     });
 
-    doc.save(title.replace(/[^a-z0-9]+/gi, "_").toLowerCase() + ".pdf");
-
+    const filename = String(title || "placement_report")
+        .replace(/[^a-z0-9]+/gi, "_")
+        .replace(/^_|_$/g, "")
+        .toLowerCase() || "placement_report";
+    doc.save(filename + ".pdf");
     showToast("PDF downloaded successfully.");
 }
 
-
 function printReportTable(tableId, title) {
-
-    const table = document.getElementById(tableId);
-
-    if (!table) {
-        showToast("Report table not found.", true);
+    const report = getReportTableParts(tableId);
+    if (!report) {
+        showToast("Report table or its columns could not be found.", true);
         return;
     }
 
-    const headers = Array.from(table.querySelectorAll("thead th"))
-        .map(th => (th.textContent || "").trim())
-        .filter(Boolean);
-
-    const rows = Array.from(table.querySelectorAll("tbody tr"))
-        .filter(row => row.style.display !== "none")
-        .map(row => {
-            const cells = Array.from(row.children).map(cell => {
-                const text = (cell.textContent || "").replace(/\s+/g, " ").trim();
-                return `<td>${text || "-"}</td>`;
-            });
-            return `<tr>${cells.join("")}</tr>`;
-        })
-        .join("");
+    const { headers, rows } = report;
+    if (!headers.length || !rows.length) {
+        showToast("No visible report rows are available to print. Clear the filters or refresh the report.", true);
+        return;
+    }
 
     const printWindow = window.open("", "_blank", "width=1200,height=900");
-
     if (!printWindow) {
-        showToast("Print popup blocked. Please allow popups.", true);
+        showToast("Print popup blocked. Please allow popups for this site.", true);
         return;
     }
 
-    const tableMarkup = `
-        <table>
-            <thead>
-                <tr>
-                    ${headers.map(header => `<th>${header}</th>`).join("")}
-                </tr>
-            </thead>
-            <tbody>
-                ${rows}
-            </tbody>
-        </table>
-    `;
+    const headerMarkup = headers
+        .map(header => `<th>${escapeReportHtml(header)}</th>`)
+        .join("");
+    const rowMarkup = rows.map(row =>
+        `<tr>${row.map(cell => `<td>${escapeReportHtml(cell)}</td>`).join("")}</tr>`
+    ).join("");
 
-    printWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <title>${title}</title>
-            <style>
-                @page { size: A4 landscape; margin: 12mm; }
-                * { box-sizing: border-box; }
-                body {
-                    margin: 0;
-                    font-family: Arial, sans-serif;
-                    background: #fff;
-                    color: #111;
-                }
-                .print-wrap {
-                    padding: 20px;
-                }
-                .company-header {
-                    background: #0b1f3a;
-                    color: #fff;
-                    padding: 14px 18px;
-                    font-size: 18px;
-                    font-weight: 700;
-                    border-radius: 8px;
-                    margin-bottom: 12px;
-                }
-                .print-title {
-                    font-size: 16px;
-                    font-weight: 700;
-                    margin: 6px 0 10px;
-                    color: #0b1f3a;
-                }
-                .print-date {
-                    font-size: 12px;
-                    color: #444;
-                    margin-bottom: 16px;
-                }
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    table-layout: fixed;
-                    font-size: 12px;
-                }
-                th, td {
-                    border: 1px solid #d2d9e4;
-                    padding: 8px 10px;
-                    text-align: left;
-                    vertical-align: top;
-                    word-wrap: break-word;
-                }
-                th {
-                    background: #0b1f3a;
-                    color: #fff;
-                    font-weight: 700;
-                }
-                tr:nth-child(even) td {
-                    background: #f7f9fc;
-                }
-            </style>
-        </head>
-        <body>
-            <div class="print-wrap">
-                <div class="company-header">VIVEKANAND COLLEGE PLACEMENT CELL</div>
-                <div class="print-title">${title}</div>
-                <div class="print-date">Generated on: ${new Date().toLocaleString()}</div>
-                ${tableMarkup}
-            </div>
-            <script>
-                window.onload = function() {
-                    window.print();
-                    setTimeout(function() { window.close(); }, 1200);
-                };
-            <\/script>
-        </body>
-        </html>
-    `);
+    const safeTitle = escapeReportHtml(title || "Student Placement Report");
+    const printHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${safeTitle}</title>
+<style>
+    @page { size: A4 landscape; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #172033; }
+    .print-wrap { padding: 10px; }
+    .company-header { background: #0b1f3a; color: #fff; padding: 14px 18px; font-size: 18px; font-weight: 700; border-radius: 7px; }
+    .print-title { margin: 16px 0 6px; color: #0b1f3a; font-size: 17px; font-weight: 700; }
+    .print-date { margin-bottom: 16px; color: #555; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 11px; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th, td { border: 1px solid #d8e0ea; padding: 8px 9px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #0b1f3a; color: #fff; font-weight: 700; }
+    tbody tr:nth-child(even) td { background: #f4f7fb; }
+    @media print { .print-wrap { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="print-wrap">
+    <div class="company-header">VIVEKANAND COLLEGE PLACEMENT CELL</div>
+    <div class="print-title">${safeTitle}</div>
+    <div class="print-date">Generated on: ${escapeReportHtml(new Date().toLocaleString())}</div>
+    <table>
+        <thead><tr>${headerMarkup}</tr></thead>
+        <tbody>${rowMarkup}</tbody>
+    </table>
+</div>
+<script>
+    window.addEventListener("load", function () {
+        window.focus();
+        window.print();
+    });
+    window.addEventListener("afterprint", function () {
+        window.close();
+    });
+<\/script>
+</body>
+</html>`;
 
+    printWindow.document.open();
+    printWindow.document.write(printHtml);
     printWindow.document.close();
-    showToast("Print dialog opened.");
+    showToast("Print preview opened.");
 }
 
 
@@ -5381,6 +5778,11 @@ function downloadPDF() {
     }
 
 
+    if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+        showToast("PDF library is not loaded. Check your internet connection and refresh.", true);
+        return;
+    }
+
     const {
         jsPDF
     } = window.jspdf;
@@ -5392,6 +5794,11 @@ function downloadPDF() {
             "mm",
             "a4"
         );
+
+    if (typeof doc.autoTable !== "function") {
+        showToast("PDF table plugin is not loaded. Refresh the page and try again.", true);
+        return;
+    }
 
 
     const total =
@@ -5484,15 +5891,13 @@ function downloadPDF() {
         students.map(
             student => [
 
-                student.studentId || "-",
-
                 student.fullName || "-",
 
                 student.department || "-",
 
-                student.gender || "-",
+                getStudentGender(student) || "-",
 
-                student.cgpa || "-",
+                getStudentCgpa(student) || "-",
 
                 isPlaced(student)
                     ? "Placed"
@@ -5515,7 +5920,6 @@ function downloadPDF() {
             10,
 
         head:[[
-            "Student ID",
             "Name",
             "Department",
             "Gender",
@@ -5533,6 +5937,28 @@ function downloadPDF() {
 
     });
 
+    const notPlacedRows = students
+        .filter(student => !isPlaced(student))
+        .map(student => [
+            student.fullName || "-",
+            student.email || "-",
+            student.mobile || "-",
+            student.department || "-",
+            student.course || "-",
+            getStudentGender(student) || "-",
+            getStudentCgpa(student) || "-"
+        ]);
+
+    doc.addPage();
+    doc.setFontSize(14);
+    doc.text("Not Placed Students Report", 14, 16);
+    doc.autoTable({
+        startY: 22,
+        head: [["Name", "Email", "Mobile", "Department", "Course", "Gender", "CGPA"]],
+        body: notPlacedRows,
+        styles: { fontSize: 7 },
+        headStyles: { fillColor: [11, 31, 58] }
+    });
 
     doc.save(
         "Vivekanand_Placement_Report.pdf"
@@ -5606,17 +6032,108 @@ function logout() {
 }
 
 
+
+/* =====================================================
+   CROSS-DASHBOARD SYNC
+   Reload database-backed student/application/placement data
+   after company updates and after admin confirms placements.
+===================================================== */
+let adminSyncInProgress = false;
+
+async function refreshAdminSharedData() {
+    if (adminSyncInProgress || document.hidden) return;
+    adminSyncInProgress = true;
+    try {
+        await loadStudents();
+        await loadPendingPlacementDrives();
+        await loadApprovedPlacementDrives();
+    } catch (error) {
+        console.warn("Admin dashboard sync:", error);
+    } finally {
+        adminSyncInProgress = false;
+    }
+}
+
+window.addEventListener("focus", refreshAdminSharedData);
+document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) refreshAdminSharedData();
+});
+setInterval(refreshAdminSharedData, 30000);
+
+
+
+/* =====================================================
+   REPORT BUTTON AND FILTER EVENTS
+===================================================== */
+function initializeReportControls() {
+    const refreshButton = document.getElementById("reportRefreshButton");
+    const downloadAllButton = document.getElementById("reportDownloadAllButton");
+    const printAllButton = document.getElementById("reportPrintAllButton");
+
+    if (refreshButton) {
+        refreshButton.addEventListener("click", async () => {
+            const originalText = refreshButton.textContent;
+            refreshButton.disabled = true;
+            refreshButton.textContent = "Refreshing...";
+            try {
+                const refreshed = await loadStudents();
+                if (refreshed) {
+                    showToast("Reports refreshed with the latest student data.");
+                }
+            } catch (error) {
+                console.error("Report refresh error:", error);
+                showToast("Unable to refresh reports. Check the backend connection.", true);
+            } finally {
+                refreshButton.disabled = false;
+                refreshButton.textContent = originalText;
+            }
+        });
+    }
+
+    if (downloadAllButton) {
+        downloadAllButton.addEventListener("click", downloadPDF);
+    }
+
+    if (printAllButton) {
+        printAllButton.addEventListener("click", () => window.print());
+    }
+
+    document.querySelectorAll('[data-report-action="download-table"]').forEach(button => {
+        button.addEventListener("click", () => {
+            downloadReportTable(button.dataset.tableId, button.dataset.reportTitle);
+        });
+    });
+
+    document.querySelectorAll('[data-report-action="print-table"]').forEach(button => {
+        button.addEventListener("click", () => {
+            printReportTable(button.dataset.tableId, button.dataset.reportTitle);
+        });
+    });
+
+    document.querySelectorAll(".report-search").forEach(input => {
+        input.addEventListener("input", filterReportTables);
+    });
+
+    document.querySelectorAll(".report-filter").forEach(select => {
+        select.addEventListener("change", filterReportTables);
+    });
+}
+
+
 /* =====================================================
    START
 ===================================================== */
 
+initializeReportControls();
 loadAdmin();
+
+loadPendingPlacementDrives();
+loadApprovedPlacementDrives();
 
 loadStudents();
 
 loadCompanies();
 
-loadNotificationHistory();
 
 checkBackend();
 
