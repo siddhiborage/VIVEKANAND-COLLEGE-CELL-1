@@ -24,7 +24,7 @@ To start the frontend and backend together on Windows, run this from the reposit
 .\start-dev.ps1
 ```
 
-The script serves the frontend from `Home` at `http://localhost:5500` and starts this Spring Boot backend at `http://localhost:5000` in separate windows. It uses `mvn.cmd` from `PATH` when available, otherwise it checks the NetBeans 20 Maven path used by the project. Set `MAVEN_CMD` before running the script if Maven is installed elsewhere.
+The script serves the repository root at `http://localhost:5500` and starts this Spring Boot backend at `http://localhost:5000` in separate windows. Open `http://localhost:5500/Home/` for the frontend; opening the root URL redirects there. It uses `mvn.cmd` from `PATH` when available, otherwise it checks the NetBeans 20 Maven path used by the project. Set `MAVEN_CMD` before running the script if Maven is installed elsewhere.
 
 Or build and run the jar:
 

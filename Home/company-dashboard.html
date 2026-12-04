@@ -780,6 +780,27 @@ body{
 .reject-status-btn{background:#c62828}
 .applicant-action-btn:hover{filter:brightness(.9)}
 
+
+.filter-toolbar{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:12px;
+    padding:18px;
+    margin-bottom:16px;
+    background:#fff;
+    border:1px solid #e5eaf1;
+    border-radius:12px;
+    box-shadow:0 3px 14px rgba(0,0,0,.04);
+}
+.filter-toolbar input,.filter-toolbar select{
+    width:100%;padding:11px 12px;border:1px solid #d5dce5;
+    border-radius:8px;background:#f9fafc;font-size:13px;outline:none;
+}
+.filter-toolbar input:focus,.filter-toolbar select:focus{
+    border-color:#1455a0;background:#fff;box-shadow:0 0 0 3px rgba(20,85,160,.1);
+}
+.filter-count{grid-column:1/-1;color:#68778a;font-size:12px;}
+
 </style>
 
 </head>
@@ -2047,53 +2068,59 @@ function getCompanyId(){
    DISPLAY COMPANY BASIC DATA
 ===================================================== */
 
-function displayCompanyBasicData(){
+function getCompanyDisplayName(company){
+    if(!company) return "";
 
-    const name =
-        companyUser.companyName ||
-        companyUser.name ||
-        "Company";
+    const nestedCompany = company.company || company.data?.company || {};
+    const nestedUser = company.user || {};
 
+    const candidates = [
+        company.companyName,
+        company.company_name,
+        company.name,
+        company.company_name,
+        nestedCompany.companyName,
+        nestedCompany.company_name,
+        nestedCompany.name,
+        nestedUser.companyName,
+        nestedUser.company_name,
+        nestedUser.name
+    ];
+
+    const name = candidates.find(value =>
+        typeof value === "string" && value.trim() !== ""
+    );
+
+    return name ? name.trim() : "";
+}
+
+function displayCompanyBasicData(company = null){
+    const source = company || companyData || companyUser || {};
+    const name = getCompanyDisplayName(source) ||
+                 getCompanyDisplayName(companyUser) ||
+                 "Company";
 
     const email =
-        companyUser.email ||
+        source.email ||
+        source.companyEmail ||
+        source.company_email ||
+        companyUser?.email ||
+        companyUser?.companyEmail ||
         "company@email.com";
 
+    const sideName = document.getElementById("sideCompanyName");
+    const sideEmail = document.getElementById("sideCompanyEmail");
+    const welcomeName = document.getElementById("welcomeCompanyName");
+    const sideInitial = document.getElementById("sideLogoInitial");
+    const largeInitial = document.getElementById("largeLogoInitial");
 
-    document.getElementById(
-        "sideCompanyName"
-    ).textContent =
-        name;
+    if(sideName) sideName.textContent = name;
+    if(sideEmail) sideEmail.textContent = email;
+    if(welcomeName) welcomeName.textContent = name;
 
-
-    document.getElementById(
-        "sideCompanyEmail"
-    ).textContent =
-        email;
-
-
-    document.getElementById(
-        "welcomeCompanyName"
-    ).textContent =
-        name;
-
-
-    const initial =
-        name.charAt(0)
-            .toUpperCase();
-
-
-    document.getElementById(
-        "sideLogoInitial"
-    ).textContent =
-        initial;
-
-
-    document.getElementById(
-        "largeLogoInitial"
-    ).textContent =
-        initial;
-
+    const initial = name.charAt(0).toUpperCase();
+    if(sideInitial) sideInitial.textContent = initial;
+    if(largeInitial) largeInitial.textContent = initial;
 }
 
 
@@ -2161,6 +2188,15 @@ async function loadCompanyProfile(){
             companyData
         );
 
+        // Keep the latest company name/email available in the login session.
+        companyUser = {
+            ...companyUser,
+            ...companyData,
+            companyName: getCompanyDisplayName(companyData) || getCompanyDisplayName(companyUser),
+            email: companyData.email || companyData.companyEmail || companyData.company_email || companyUser.email
+        };
+        localStorage.setItem("companyUser", JSON.stringify(companyUser));
+
     }
     catch(error){
 
@@ -2197,13 +2233,19 @@ function displayCompanyProfile(company){
 
 
     const name =
-        company.companyName ||
-        company.name ||
+        getCompanyDisplayName(company) ||
+        getCompanyDisplayName(companyUser) ||
         "Company";
+
+    // Update the dashboard welcome heading and sidebar with the name
+    // returned by the company profile API.
+    displayCompanyBasicData(company);
 
 
     const email =
         company.email ||
+        company.companyEmail ||
+        company.company_email ||
         "";
 
     const industry =
@@ -3774,9 +3816,20 @@ async function loadCompanyApplications(){
             return;
         }
 
+        const driveOptions = [...new Set(applications.map(a => String(a.jobTitle ?? a.job_title ?? a.driveName ?? a.drive_name ?? "Other"))) ].sort();
+        const departmentOptions = [...new Set(applications.map(a => String(a.department ?? a.department_name ?? a.course ?? a.course_name ?? "Other"))) ].sort();
+        const jobTypeOptions = [...new Set(applications.map(a => String(a.jobType ?? a.job_type ?? "Other"))) ].sort();
         container.innerHTML = `
+          <div class="filter-toolbar">
+            <input type="search" placeholder="Search student name or email..." data-filter-search oninput="filterDashboardTable('applicants')">
+            <select data-filter-drive onchange="filterDashboardTable('applicants')"><option value="">All Job Titles</option>${driveOptions.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select>
+            <select data-filter-department onchange="filterDashboardTable('applicants')"><option value="">All Departments</option>${departmentOptions.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select>
+            <select data-filter-jobtype onchange="filterDashboardTable('applicants')"><option value="">All Job Types</option>${jobTypeOptions.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select>
+            <select data-filter-status onchange="filterDashboardTable('applicants')"><option value="">All Statuses</option><option>APPLIED</option><option>SHORTLISTED</option><option>SELECTED</option><option>REJECTED</option></select>
+            <span class="filter-count" data-filter-count></span>
+          </div>
           <div class="applicants-table-wrap">
-            <table class="applicants-table student-applications-table">
+            <table class="applicants-table student-applications-table" data-filter-table="applicants">
               <thead>
                 <tr>
                   <th>Name</th><th>Department</th><th>Company</th>
@@ -3792,7 +3845,7 @@ async function loadCompanyApplications(){
                     const jobTitle = app.jobTitle ?? app.job_title ?? "-";
                     const jobType = app.jobType ?? app.job_type ?? "-";
                     return `
-                      <tr>
+                      <tr data-search="${escapeHtml([studentName, app.email ?? app.email_id ?? ""].join(" "))}" data-drive="${escapeHtml(jobTitle)}" data-department="${escapeHtml(department)}" data-jobtype="${escapeHtml(jobType)}" data-status="${escapeHtml(status)}">
                         <td>${escapeHtml(studentName)}</td>
                         <td>${escapeHtml(department)}</td><td>${escapeHtml(companyName)}</td>
                         <td>${escapeHtml(jobTitle)}</td><td>${escapeHtml(jobType)}</td>
@@ -3887,7 +3940,7 @@ async function loadPlacementRoundManagement(){
         const driveId = Number(drive.drive_id || drive.driveId || drive.id);
         if (!driveId) return;
         driveSelect.insertAdjacentHTML("beforeend",
-            `<option value="${driveId}">${escapeHtml(drive.jobTitle || drive.job_title || "Placement Drive")} (ID: ${driveId})</option>`);
+            `<option value="${driveId}">${escapeHtml(drive.jobTitle || drive.job_title || "Placement Drive")}</option>`);
     });
     await loadRoundsForDrive(driveSelect.value || null);
 }
@@ -4567,8 +4620,14 @@ async function renderPlacementStatus(applications){
         <p class="muted-text" style="margin:0 0 12px;color:#526174;">
             Only students who have passed every configured placement round are eligible for final selection and offer letters.
         </p>
+        <div class="filter-toolbar">
+            <input type="search" placeholder="Search student name or email..." data-filter-search oninput="filterDashboardTable('selection')">
+            <select data-filter-drive onchange="filterDashboardTable('selection')"><option value="">All Placement Drives</option>${[...new Set(applications.map(a=>String(a.jobTitle || a.job_title || a.driveName || a.drive_name || "Other")))].sort().map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select>
+            <select data-filter-status onchange="filterDashboardTable('selection')"><option value="">All Selection Statuses</option><option value="SELECTED">Selected</option><option value="APPLIED">Not Selected</option></select>
+            <span class="filter-count" data-filter-count></span>
+        </div>
         <div class="applicants-table-wrap">
-            <table class="applicants-table">
+            <table class="applicants-table" data-filter-table="selection">
                 <thead>
                     <tr>
                         <th>Student Name</th>
@@ -4597,7 +4656,7 @@ async function renderPlacementStatus(applications){
                         const email = application.email || application.emailId || application.email_id || "-";
                         const driveName = application.jobTitle || application.job_title || application.driveName || application.drive_name || "-";
                         return `
-                            <tr>
+                            <tr data-search="${escapeHtml([studentName,email].join(" "))}" data-drive="${escapeHtml(driveName)}" data-status="${isSelected ? "SELECTED" : "APPLIED"}">
                                 <td>${escapeHtml(studentName)}</td>
                                 <td>${escapeHtml(email)}</td>
                                 <td>${escapeHtml(driveName)}</td>
@@ -4762,9 +4821,17 @@ async function loadOfferLetters(){
             return;
         }
 
+        const offerDriveOptions = [...new Set(letters.map(l=>String(l.jobTitle || l.job_title || "Other"))) ].sort();
         container.innerHTML = `
+          <div class="filter-toolbar">
+            <input type="search" placeholder="Search student name..." data-filter-search oninput="filterDashboardTable('offers')">
+            <select data-filter-drive onchange="filterDashboardTable('offers')"><option value="">All Job Titles</option>${offerDriveOptions.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select>
+            <input type="date" aria-label="Offer date from" data-filter-date-from onchange="filterDashboardTable('offers')">
+            <input type="date" aria-label="Offer date to" data-filter-date-to onchange="filterDashboardTable('offers')">
+            <span class="filter-count" data-filter-count></span>
+          </div>
           <div class="applicants-table-wrap">
-            <table class="applicants-table">
+            <table class="applicants-table" data-filter-table="offers">
               <thead>
                 <tr><th>Student</th><th>Company</th><th>Job</th><th>Package</th><th>Offer Date</th><th>PDF</th></tr>
               </thead>
@@ -4784,7 +4851,7 @@ async function loadOfferLetters(){
                         downloadCell = `<span>Student/drive ID missing</span>`;
                     }
                     return `
-                  <tr>
+                  <tr data-search="${escapeHtml(letter.studentName || letter.fullName || letter.full_name || "-")}" data-drive="${escapeHtml(letter.jobTitle || letter.job_title || "-")}" data-date="${String(letter.Offer_date || letter.offer_date || letter.offerDate || "").slice(0,10)}">
                     <td><strong>${escapeHtml(letter.studentName || letter.fullName || letter.full_name || "-")}</strong></td>
                     <td>${escapeHtml(letter.companyName || letter.company_name || "-")}</td>
                     <td>${escapeHtml(letter.jobTitle || letter.job_title || "-")}</td>
@@ -4800,6 +4867,47 @@ async function loadOfferLetters(){
         console.error("Load offer letters failed:", error);
         container.innerHTML = `<div class="empty-state"><h3>Unable to load offer letters</h3><p>${escapeHtml(error.message || "Please try again.")}</p></div>`;
     }
+}
+
+
+/* =====================================================
+   DASHBOARD TABLE FILTERS
+===================================================== */
+function filterDashboardTable(section){
+    const container = document.getElementById(
+        section === "applicants" ? "applicantsContainer" :
+        section === "selection" ? "placementStatusContainer" : "offerLettersContainer"
+    );
+    if(!container) return;
+    const table = container.querySelector(`[data-filter-table="${section}"]`);
+    if(!table) return;
+    const toolbar = container.querySelector(".filter-toolbar");
+    const value = key => (toolbar?.querySelector(`[data-filter-${key}]`)?.value || "").trim().toLowerCase();
+    const search = value("search");
+    const drive = value("drive");
+    const department = value("department");
+    const jobtype = value("jobtype");
+    const status = value("status");
+    const from = value("date-from");
+    const to = value("date-to");
+    const rows = [...table.querySelectorAll("tbody tr")];
+    let visible = 0;
+    rows.forEach(row => {
+        const d = row.dataset;
+        const date = d.date || "";
+        const matches =
+            (!search || (d.search || row.textContent).toLowerCase().includes(search)) &&
+            (!drive || (d.drive || "").toLowerCase() === drive) &&
+            (!department || (d.department || "").toLowerCase() === department) &&
+            (!jobtype || (d.jobtype || "").toLowerCase() === jobtype) &&
+            (!status || (d.status || "").toLowerCase() === status) &&
+            (!from || !date || date >= from) &&
+            (!to || !date || date <= to);
+        row.style.display = matches ? "" : "none";
+        if(matches) visible++;
+    });
+    const count = toolbar?.querySelector("[data-filter-count]");
+    if(count) count.textContent = `Showing ${visible} of ${rows.length} records`;
 }
 
 /* =====================================================

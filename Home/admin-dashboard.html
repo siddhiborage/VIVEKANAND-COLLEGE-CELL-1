@@ -289,6 +289,108 @@ tr:hover {
     background:#f7f9fc;
 }
 
+/* =====================================
+   ADMIN DASHBOARD - REPORT TABLE WIDTH
+===================================== */
+
+#reports .table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#reports .table-container table {
+    width: 85%;
+    margin: 0 auto;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+#reports .table-container th,
+#reports .table-container td {
+    padding: 9px 12px;
+    font-size: 14px;
+    overflow-wrap: break-word;
+}
+
+#reports .table-container table:has(#companyReportTable) {
+    width: 82%;
+}
+
+#reports .table-container table:has(#companyReportTable) th:nth-child(1),
+#reports .table-container table:has(#companyReportTable) td:nth-child(1) {
+    width: 34%;
+}
+
+#reports .table-container table:has(#companyReportTable) th:nth-child(2),
+#reports .table-container table:has(#companyReportTable) td:nth-child(2) {
+    width: 18%;
+}
+
+#reports .table-container table:has(#companyReportTable) th:nth-child(3),
+#reports .table-container table:has(#companyReportTable) td:nth-child(3),
+#reports .table-container table:has(#companyReportTable) th:nth-child(4),
+#reports .table-container table:has(#companyReportTable) td:nth-child(4) {
+    width: 24%;
+}
+
+#reports .table-container table:has(#completeReportTable),
+#reports .table-container table:has(#notPlacedStudentsReportTable) {
+    width: 100%;
+}
+
+#reports .table-container table:has(#yearReportTable) {
+    width: 100%;
+}
+
+#reports .table-container table:has(#yearReportTable) th,
+#reports .table-container table:has(#yearReportTable) td {
+    padding: 12px 16px;
+    font-size: 15px;
+}
+
+#reports .table-container table:has(#yearReportTable) th {
+    font-size: 15px;
+}
+
+#reports .panel:has(#yearReportTable) .report-table-header h3 {
+    font-size: 18px;
+}
+
+#reports .table-container table:has(#departmentReportTable),
+#reports .table-container table:has(#companyReportTable),
+#reports .table-container table:has(#genderReportTable) {
+    width: 100%;
+}
+
+#reports .table-container table:has(#departmentReportTable) th,
+#reports .table-container table:has(#departmentReportTable) td,
+#reports .table-container table:has(#companyReportTable) th,
+#reports .table-container table:has(#companyReportTable) td,
+#reports .table-container table:has(#genderReportTable) th,
+#reports .table-container table:has(#genderReportTable) td {
+    padding: 12px 16px;
+    font-size: 15px;
+}
+
+#reports .panel:has(#departmentReportTable) .report-table-header h3,
+#reports .panel:has(#companyReportTable) .report-table-header h3,
+#reports .panel:has(#genderReportTable) .report-table-header h3 {
+    font-size: 18px;
+}
+
+@media (max-width: 768px) {
+    #reports .table-container table {
+        width: 100%;
+        min-width: 650px;
+    }
+
+    #reports .table-container th,
+    #reports .table-container td {
+        padding: 8px;
+        font-size: 13px;
+    }
+}
+
 .badge {
     display:inline-block;
     padding:6px 11px;
@@ -2028,6 +2130,18 @@ tr:hover {
                     ➕ Add Department
                 </button>
             </form>
+
+            <hr style="border:0;border-top:1px solid #e7edf4;margin:22px 0;">
+            <h3 style="color:#0b1f3a;margin-bottom:12px;">🗑️ Delete Department</h3>
+            <label for="deleteDepartmentSelect" style="display:block;font-weight:700;margin-bottom:7px;">
+                Select Department
+            </label>
+            <select id="deleteDepartmentSelect" class="form-select" style="margin-bottom:12px;">
+                <option value="">Select Department to Delete</option>
+            </select>
+            <button type="button" class="btn btn-danger" onclick="deleteDepartment()">
+                🗑️ Delete Department
+            </button>
         </div>
 
         <div class="panel">
@@ -2067,6 +2181,18 @@ tr:hover {
                     ➕ Add Course
                 </button>
             </form>
+
+            <hr style="border:0;border-top:1px solid #e7edf4;margin:22px 0;">
+            <h3 style="color:#0b1f3a;margin-bottom:12px;">🗑️ Delete Course</h3>
+            <label for="deleteCourseSelect" style="display:block;font-weight:700;margin-bottom:7px;">
+                Select Course
+            </label>
+            <select id="deleteCourseSelect" class="form-select" style="margin-bottom:12px;">
+                <option value="">Select Course to Delete</option>
+            </select>
+            <button type="button" class="btn btn-danger" onclick="deleteCourse()">
+                🗑️ Delete Course
+            </button>
         </div>
 
     </div>
@@ -5347,9 +5473,26 @@ async function loadCourseDepartmentManagement() {
 async function loadDepartmentsForAdmin() {
     const table = document.getElementById('departmentManagementTable');
     const select = document.getElementById('newCourseDepartment');
+    const deleteSelect = document.getElementById('deleteDepartmentSelect');
     try {
         const data = await courseDepartmentRequest('/departments');
         const departments = Array.isArray(data) ? data : (data.departments || data.data || []);
+        if (deleteSelect) {
+            const oldDeleteValue = deleteSelect.value;
+            deleteSelect.innerHTML = '<option value="">Select Department to Delete</option>';
+            departments.forEach(d => {
+                const id = d.department_id ?? d.departmentId ?? d.id;
+                const name = d.department_name ?? d.departmentName ?? d.name;
+                if (id == null || name == null) return;
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = name;
+                deleteSelect.appendChild(option);
+            });
+            if ([...deleteSelect.options].some(o => o.value === oldDeleteValue)) {
+                deleteSelect.value = oldDeleteValue;
+            }
+        }
         if (select) {
             const oldValue = select.value;
             select.innerHTML = '<option value="">Select Department</option>';
@@ -5382,6 +5525,23 @@ async function loadCoursesForAdmin() {
     try {
         const data = await courseDepartmentRequest('/courses');
         const courses = Array.isArray(data) ? data : (data.courses || data.data || []);
+        const deleteSelect = document.getElementById('deleteCourseSelect');
+        if (deleteSelect) {
+            const oldDeleteValue = deleteSelect.value;
+            deleteSelect.innerHTML = '<option value="">Select Course to Delete</option>';
+            courses.forEach(c => {
+                const id = c.course_id ?? c.courseId ?? c.id;
+                const name = c.course_name ?? c.courseName ?? c.name;
+                if (id == null || name == null) return;
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = name + (c.department_name || c.departmentName ? ' — ' + (c.department_name || c.departmentName) : '');
+                deleteSelect.appendChild(option);
+            });
+            if ([...deleteSelect.options].some(o => o.value === oldDeleteValue)) {
+                deleteSelect.value = oldDeleteValue;
+            }
+        }
         if (!table) return;
         table.innerHTML = courses.length ? courses.map(c => `
             <tr>
@@ -5394,6 +5554,58 @@ async function loadCoursesForAdmin() {
         console.error('Course API error:', error);
         if (table) table.innerHTML = `<tr><td colspan="3" class="empty-state">❌ ${safe(error.message)}</td></tr>`;
         showToast('Courses: ' + error.message, true);
+    }
+}
+
+async function deleteDepartment() {
+    const select = document.getElementById('deleteDepartmentSelect');
+    const departmentId = select?.value;
+    const departmentName = select?.selectedOptions[0]?.textContent || 'this department';
+
+    if (!departmentId) {
+        showToast('Please select a department to delete.', true);
+        return;
+    }
+
+    if (!confirm(`Are you sure you want to delete "${departmentName}"? If courses or students are linked to it, the backend may prevent deletion.`)) {
+        return;
+    }
+
+    try {
+        await courseDepartmentRequest('/departments/' + encodeURIComponent(departmentId), {
+            method: 'DELETE'
+        });
+        showToast('Department deleted successfully.');
+        await loadCourseDepartmentManagement();
+    } catch (error) {
+        console.error('Delete department error:', error);
+        showToast(error.message || 'Unable to delete department.', true);
+    }
+}
+
+async function deleteCourse() {
+    const select = document.getElementById('deleteCourseSelect');
+    const courseId = select?.value;
+    const courseName = select?.selectedOptions[0]?.textContent || 'this course';
+
+    if (!courseId) {
+        showToast('Please select a course to delete.', true);
+        return;
+    }
+
+    if (!confirm(`Are you sure you want to delete "${courseName}"?`)) {
+        return;
+    }
+
+    try {
+        await courseDepartmentRequest('/courses/' + encodeURIComponent(courseId), {
+            method: 'DELETE'
+        });
+        showToast('Course deleted successfully.');
+        await loadCourseDepartmentManagement();
+    } catch (error) {
+        console.error('Delete course error:', error);
+        showToast(error.message || 'Unable to delete course.', true);
     }
 }
 
@@ -5662,15 +5874,19 @@ function downloadReportTable(tableId, title) {
         return;
     }
 
+    const pageWidth = doc.internal.pageSize.getWidth();
     doc.setFontSize(16);
-    doc.text(escapeReportHtml(title), 14, 16);
+    doc.setFont("helvetica", "bold");
+    doc.text("VIVEKANAND COLLEGE PLACEMENT CELL", pageWidth / 2, 16, { align: "center" });
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "normal");
+    doc.text(escapeReportHtml(title || "Student Placement Report"), pageWidth / 2, 24, { align: "center" });
     doc.setFontSize(9);
-    doc.text("VIVEKANAND COLLEGE PLACEMENT CELL", 14, 23);
-    doc.text("Generated on: " + new Date().toLocaleString(), 14, 29);
+    doc.text("Generated on: " + new Date().toLocaleString("en-IN"), pageWidth / 2, 30, { align: "center" });
     doc.autoTable({
         head: [headers],
         body: rows,
-        startY: 35,
+        startY: 36,
         styles: { fontSize: 7, cellPadding: 2, overflow: "linebreak" },
         headStyles: { fillColor: [11, 31, 58] },
         alternateRowStyles: { fillColor: [247, 249, 252] },
@@ -5723,9 +5939,9 @@ function printReportTable(tableId, title) {
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #172033; }
     .print-wrap { padding: 10px; }
-    .company-header { background: #0b1f3a; color: #fff; padding: 14px 18px; font-size: 18px; font-weight: 700; border-radius: 7px; }
-    .print-title { margin: 16px 0 6px; color: #0b1f3a; font-size: 17px; font-weight: 700; }
-    .print-date { margin-bottom: 16px; color: #555; font-size: 11px; }
+    .company-header { background: transparent; color: #0b1f3a; padding: 8px 0 0; font-size: 20px; font-weight: 700; text-align: center; }
+    .print-title { margin: 10px 0 6px; color: #172033; font-size: 17px; font-weight: 700; text-align: center; }
+    .print-date { margin: 0 0 18px; color: #555; font-size: 11px; text-align: center; }
     table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 11px; }
     thead { display: table-header-group; }
     tr { break-inside: avoid; page-break-inside: avoid; }
@@ -5739,7 +5955,7 @@ function printReportTable(tableId, title) {
 <div class="print-wrap">
     <div class="company-header">VIVEKANAND COLLEGE PLACEMENT CELL</div>
     <div class="print-title">${safeTitle}</div>
-    <div class="print-date">Generated on: ${escapeReportHtml(new Date().toLocaleString())}</div>
+    <div class="print-date">Generated on: ${escapeReportHtml(new Date().toLocaleString("en-IN"))}</div>
     <table>
         <thead><tr>${headerMarkup}</tr></thead>
         <tbody>${rowMarkup}</tbody>

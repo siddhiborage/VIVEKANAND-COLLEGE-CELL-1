@@ -1,6 +1,5 @@
 $ErrorActionPreference = "Stop"
 
-$frontendDirectory = Join-Path $PSScriptRoot "Home"
 $backendDirectory = Join-Path $PSScriptRoot "server"
 $npxCommand = Get-Command "npx.cmd" -ErrorAction Stop
 
@@ -22,7 +21,7 @@ if (-not (Test-Path -LiteralPath $mavenCommand -PathType Leaf)) {
 $frontendProcess = Start-Process `
     -FilePath $npxCommand.Source `
     -ArgumentList @("http-server", ".", "-p", "5500") `
-    -WorkingDirectory $frontendDirectory `
+    -WorkingDirectory $PSScriptRoot `
     -PassThru
 
 try {
@@ -36,6 +35,6 @@ try {
     throw
 }
 
-Write-Host "Frontend: http://localhost:5500 (PID $($frontendProcess.Id))"
+Write-Host "Frontend: http://localhost:5500/Home/ (PID $($frontendProcess.Id))"
 Write-Host "Backend:  http://localhost:5000 (PID $($backendProcess.Id))"
 Write-Host "Each server is running in its own window. Close its window to stop it."

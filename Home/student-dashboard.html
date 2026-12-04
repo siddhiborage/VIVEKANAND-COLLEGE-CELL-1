@@ -92,7 +92,7 @@
         .portal-card { background:#fff; border:1px solid #e7ebf0; border-radius:16px; padding:24px; box-shadow:0 5px 18px rgba(0,0,0,.05); }
         .portal-card h2 { color:#0b1f3a; font-size:20px; margin-bottom:8px; }
         .portal-card > p { color:#6b7280; font-size:14px; margin-bottom:18px; }
-        .quick-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .quick-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
         .quick-link { border:1px solid #e4e9ef; border-radius:12px; padding:16px; background:#fafbfd; cursor:pointer; text-align:left; }
         .quick-link:hover { border-color:#1455a0; background:#f2f7ff; }
         .quick-link strong { display:block; color:#0b1f3a; margin-bottom:5px; }
@@ -369,6 +369,40 @@
 
         .card:hover {
             transform: translateY(-5px);
+        }
+
+        .dashboard-shortcut {
+            width: 100%;
+            border: 0;
+            text-align: left;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .dashboard-shortcut:focus-visible {
+            outline: 3px solid #1455a0;
+            outline-offset: 3px;
+        }
+
+        .dashboard-overview-cards {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-top: 22px;
+        }
+
+        .dashboard-overview-cards .card {
+            min-height: 145px;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-overview-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-overview-cards {
+                grid-template-columns: 1fr;
+            }
         }
 
         .card-icon {
@@ -763,26 +797,6 @@
         ===================================================== */
 
 
-        <section id="companies" class="content-section">
-
-         <h2 class="section-title">
-           Companies
-          </h2>
-
-         <div class="application-card drives-panel" style="margin-top:0;">
-
-          <h3>Available Placement Drives</h3>
-
-         <div id="studentDrivesList" class="drive-list">
-
-            <p>Loading placement drives...</p>
-
-         </div>
-
-         </div>
-
-         </section>
-
         .company-grid {
             display: grid;
 
@@ -1105,7 +1119,7 @@
         }
 
     /* Hide the old dashboard summary from the student landing screen */
-#dashboard { display: none !important; }
+/* Dashboard is shown when selected. */
 
 /* CONSISTENT TABLE DESIGN ACROSS THE DASHBOARD */
 .main-content .table-container,
@@ -1271,24 +1285,25 @@
 
         <ul class="menu">
 
+            <li>
+                <button class="active" data-section="dashboard"
+                    onclick="showSection('dashboard', this)">
+                    🏠 Dashboard
+                </button>
+            </li>
 
             <li>
-
-                <button
-                    class="active"
+                <button data-section="profile"
                     onclick="showSection('profile', this)">
-
                     👤 My Profile
-
                 </button>
-
             </li>
 
 
             <li>
 
                 <button
-                    onclick="showSection('editProfile', this)">
+                    data-section="editProfile" onclick="showSection('editProfile', this)">
 
                     ✏️ Edit Profile
 
@@ -1300,7 +1315,7 @@
             <li>
 
                 <button
-                    onclick="showSection('companies', this)">
+                    data-section="companies" onclick="showSection('companies', this)">
 
                     🏢 Companies
 
@@ -1312,7 +1327,7 @@
             <li>
 
                 <button
-                    onclick="showSection('placements', this)">
+                    data-section="placements" onclick="showSection('placements', this)">
 
                     💼 Placement Status
 
@@ -1324,7 +1339,7 @@
             <li>
 
                 <button
-                    onclick="showSection('applications', this)">
+                    data-section="applications" onclick="showSection('applications', this)">
 
                     📋 My Applications
 
@@ -1335,7 +1350,7 @@
             <li>
 
                 <button
-                    onclick="showSection('offerLetters', this)">
+                    data-section="offerLetters" onclick="showSection('offerLetters', this)">
 
                     📄 Offer Letter
 
@@ -1375,14 +1390,37 @@
             <div class="portal-home">
 
                 <div class="hero-search">
-                    <h1>Find your next placement opportunity</h1>
-                    <p>Search jobs, placement drives and companies available through the college placement cell.</p>
+                    <h1>Welcome, <span id="dashboardStudentName">Student</span> 👋</h1>
+                    <p>Manage your profile, explore companies and track your placement applications.</p>
 
                     <div class="search-box">
                         <input id="homeJobSearch" type="text" placeholder="Job title, skills or company">
                         <input id="homeLocationSearch" type="text" placeholder="Location">
                         <button type="button" onclick="searchHomeOpportunities()">🔍 Search</button>
                     </div>
+                </div>
+
+                <div class="cards dashboard-overview-cards">
+                    <button class="card dashboard-shortcut" type="button" onclick="showSection('profile', this)">
+                        <div class="card-icon">👤</div>
+                        <h3>My Profile</h3>
+                        <p>View your personal and academic details</p>
+                    </button>
+                    <button class="card dashboard-shortcut" type="button" onclick="showSection('companies', this)">
+                        <div class="card-icon">🏢</div>
+                        <h3>Companies</h3>
+                        <p>Explore available placement drives</p>
+                    </button>
+                    <button class="card dashboard-shortcut" type="button" onclick="showSection('applications', this)">
+                        <div class="card-icon">📋</div>
+                        <h3>My Applications</h3>
+                        <p>Track your submitted applications</p>
+                    </button>
+                    <button class="card dashboard-shortcut" type="button" onclick="showSection('placements', this)">
+                        <div class="card-icon">💼</div>
+                        <h3>Placement Status</h3>
+                        <p>Check your current placement status</p>
+                    </button>
                 </div>
 
                 <div class="portal-grid">
@@ -1406,28 +1444,6 @@
                             </div>
                         </div>
 
-                        <div class="portal-card" style="margin-top:20px;">
-                            <h2>Quick Access</h2>
-                            <p>Manage your placement activities from one place.</p>
-                            <div class="quick-grid">
-                                <button class="quick-link" type="button" onclick="showSection('profile', this)">
-                                    <strong>👤 My Profile</strong>
-                                    <span>View your student information</span>
-                                </button>
-                                <button class="quick-link" type="button" onclick="showSection('editProfile', this)">
-                                    <strong>✏️ Edit Profile</strong>
-                                    <span>Update your details and documents</span>
-                                </button>
-                                <button class="quick-link" type="button" onclick="showSection('applications', this)">
-                                    <strong>📋 My Applications</strong>
-                                    <span>Track your submitted applications</span>
-                                </button>
-                                <button class="quick-link" type="button" onclick="toggleNotifications()">
-                                    <strong>🔔 Notifications</strong>
-                                    <span>Check placement cell updates</span>
-                                </button>
-                            </div>
-                        </div>
                     </div>
 
                     <div>
@@ -1452,6 +1468,30 @@
                         </div>
                     </div>
                 </div>
+
+                        <div class="portal-card" style="margin-top:20px;">
+                            <h2>Quick Access</h2>
+                            <p>Manage your placement activities from one place.</p>
+                            <div class="quick-grid">
+                                <button class="quick-link" type="button" onclick="showSection('profile', this)">
+                                    <strong>👤 My Profile</strong>
+                                    <span>View your student information</span>
+                                </button>
+                                <button class="quick-link" type="button" onclick="showSection('editProfile', this)">
+                                    <strong>✏️ Edit Profile</strong>
+                                    <span>Update your details and documents</span>
+                                </button>
+                                <button class="quick-link" type="button" onclick="showSection('applications', this)">
+                                    <strong>📋 My Applications</strong>
+                                    <span>Track your submitted applications</span>
+                                </button>
+                                <button class="quick-link" type="button" onclick="toggleNotifications()">
+                                    <strong>🔔 Notifications</strong>
+                                    <span>Check placement cell updates</span>
+                                </button>
+                            </div>
+                        </div>
+
 
             </div>
 
@@ -4309,7 +4349,7 @@ async function uploadProfilePhoto(
         );
 
 
-    if (!response.ok) {
+    if (!response.ok || data.status === "error") {
 
         throw new Error(
             data.message ||
@@ -4365,7 +4405,7 @@ async function uploadResume(
         );
 
 
-    if (!response.ok) {
+    if (!response.ok || data.status === "error") {
 
         throw new Error(
             data.message ||
@@ -5195,12 +5235,14 @@ function showSection(
         );
 
 
-    if (button) {
+    const sidebarButton = document.querySelector(
+        '.menu button[data-section="' + sectionId + '"]'
+    );
 
-        button.classList.add(
-            "active"
-        );
-
+    if (sidebarButton) {
+        sidebarButton.classList.add("active");
+    } else if (button && button.closest(".menu")) {
+        button.classList.add("active");
     }
 
     const mainContent = document.querySelector(".main-content");
@@ -6065,39 +6107,39 @@ document
 /* ============================================================
    START DASHBOARD - ALWAYS OPEN MY PROFILE FIRST
 ============================================================ */
-function openStudentProfileFirst() {
-    // Remove any previously active section, including a stale Companies view.
+function openStudentDashboard() {
     document.querySelectorAll(".content-section").forEach(function (section) {
         section.classList.remove("active");
     });
 
-    // The profile section is the default landing page after student login.
-    const profileSection = document.getElementById("profile");
-    if (profileSection) profileSection.classList.add("active");
+    const dashboardSection = document.getElementById("dashboard");
+    if (dashboardSection) dashboardSection.classList.add("active");
 
     document.querySelectorAll(".menu button").forEach(function (button) {
         button.classList.remove("active");
     });
 
-    const profileButton = document.querySelector(
-        '.menu button[onclick*="showSection(\'profile\'"]'
+    const dashboardButton = document.querySelector(
+        '.menu button[data-section="dashboard"]'
     );
-    if (profileButton) profileButton.classList.add("active");
+    if (dashboardButton) dashboardButton.classList.add("active");
 
     const mainContent = document.querySelector(".main-content");
     if (mainContent) mainContent.scrollTop = 0;
 }
 
-document.addEventListener("DOMContentLoaded", openStudentProfileFirst);
-window.addEventListener("pageshow", openStudentProfileFirst);
+document.addEventListener("DOMContentLoaded", openStudentDashboard);
+window.addEventListener("pageshow", openStudentDashboard);
 
-// Load student data without changing the selected dashboard section.
 loadStudent().then(function () {
     loadStudentOfferLetters();
-    openStudentProfileFirst();
+    const name = currentStudent && (currentStudent.fullName || currentStudent.fullname);
+    const dashboardName = document.getElementById("dashboardStudentName");
+    if (dashboardName && name) dashboardName.textContent = name;
+    openStudentDashboard();
 }).catch(function (error) {
     console.error("Student dashboard loading error:", error);
-    openStudentProfileFirst();
+    openStudentDashboard();
 });
 
 </script>

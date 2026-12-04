@@ -1245,7 +1245,6 @@ class PlacementController {
     private String saveFile(
             MultipartFile file,
             String folder) throws IOException {
-
         if (file == null || file.isEmpty()) {
             return null;
         }
@@ -1288,6 +1287,112 @@ class PlacementController {
                 + folder
                 + "/"
                 + fileName;
+    }
+
+    // =========================================================
+    // STUDENT PROFILE PHOTO UPLOAD
+    // =========================================================
+
+    @PostMapping(
+            value = "/students/{id}/profile-photo",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public Map<String, Object> uploadStudentProfilePhoto(
+            @PathVariable int id,
+            @RequestParam("file") MultipartFile file) {
+
+        try {
+            if (file == null || file.isEmpty()) {
+                return error("Please select a profile photo.");
+            }
+
+            Integer count = db.queryForObject(
+                    "SELECT COUNT(*) FROM students WHERE id = ?",
+                    Integer.class,
+                    id
+            );
+
+            if (count == null || count == 0) {
+                return error("Student not found.");
+            }
+
+            String photoUrl = saveFile(file, "profile-photos");
+
+            db.update(
+                    "UPDATE students SET profilePhoto = ? WHERE id = ?",
+                    photoUrl,
+                    id
+            );
+
+            db.update(
+                    "UPDATE student_profiles SET profilePhoto = ? WHERE student_id = ?",
+                    photoUrl,
+                    id
+            );
+
+            Map<String, Object> response =
+                    success("Profile photo uploaded successfully.");
+
+            response.put("profilePhoto", photoUrl);
+
+            return response;
+
+        } catch (Exception e) {
+            return error("Profile photo upload failed: " + e.getMessage());
+        }
+    }
+
+    // =========================================================
+    // STUDENT RESUME UPLOAD
+    // =========================================================
+
+    @PostMapping(
+            value = "/students/{id}/resume",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public Map<String, Object> uploadStudentResume(
+            @PathVariable int id,
+            @RequestParam("file") MultipartFile file) {
+
+        try {
+            if (file == null || file.isEmpty()) {
+                return error("Please select a resume.");
+            }
+
+            Integer count = db.queryForObject(
+                    "SELECT COUNT(*) FROM students WHERE id = ?",
+                    Integer.class,
+                    id
+            );
+
+            if (count == null || count == 0) {
+                return error("Student not found.");
+            }
+
+            String resumeUrl = saveFile(file, "resumes");
+
+            db.update(
+                    "UPDATE students SET resumeUrl = ? WHERE id = ?",
+                    resumeUrl,
+                    id
+            );
+
+            db.update(
+                    "UPDATE student_profiles SET resumeUrl = ? WHERE student_id = ?",
+                    resumeUrl,
+                    id
+            );
+
+            Map<String, Object> response =
+                    success("Resume uploaded successfully.");
+
+            response.put("resumeUrl", resumeUrl);
+
+            return response;
+
+        } catch (Exception e) {
+            return error("Resume upload failed: " + e.getMessage());
+        }
     }
 
     // =========================================================
